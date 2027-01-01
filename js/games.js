@@ -38,7 +38,7 @@ function validate(data){
       statuses.includes(r.status) && (!r.rating || ratings.includes(r.rating)) &&
       data.platforms.includes(r.platform) && Array.isArray(platformsFor(r)) &&
       platformsFor(r)[0]===r.platform && platformsFor(r).every(p=>data.platforms.includes(p)) &&
-      new Set(platformsFor(r)).size===platformsFor(r).length && (!r.finishedAt || /^\d{4}-\d\d-\d\d$/.test(r.finishedAt) && !isNaN(Date.parse(r.finishedAt)) && new Date(r.finishedAt).toISOString().startsWith(r.finishedAt)), 'Check library entry '+key);
+      new Set(platformsFor(r)).size===platformsFor(r).length && (!r.finishedAt || (typeof r.finishedAt==='string' && /^[1-9]\d{3}$/.test(r.finishedAt)) || /^\d{4}-\d\d-\d\d$/.test(r.finishedAt) && !isNaN(Date.parse(r.finishedAt)) && new Date(r.finishedAt).toISOString().startsWith(r.finishedAt)), 'Check library entry '+key);
     seen.add(key);
   }
   return games;
@@ -67,7 +67,7 @@ function header(){
       ${avatar(user)} <span class="profile-name">${esc(user.name)}</span>
       <small class="draft-badge" title="Local preview · Not published" hidden>Draft</small> ${icon('chevron-down')}</summary>
     <section class="menu"><strong>Profiles</strong>${db.users.map(u=>`<button data-user="${u.id}">${avatar(u)} ${esc(u.name)} ${user===u?icon('check2'):''}</button>`).join('')}
-    <a class="profile-admin" href="admin.html" ${page==='admin'?'aria-current="page"':''}>Admin ${icon('chevron-right')}</a>
+    <a class="profile-admin" href="admin.html" ${page==='admin'?'aria-current="page"':''}>${icon('gear-wide-connected')} Admin ${icon('chevron-right')}</a>
     </section></details></div></nav>`;
   updateDraftBadge();
   $('#mode').onclick=()=>{theme.mode=theme.mode==='dark'?'light':'dark';applyTheme();header();$('#mode').focus()};
@@ -85,10 +85,14 @@ document.addEventListener('click',e=>closeMenus(e.target));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus(null)});
 const link = g=>'game.html?id='+g.id+'&user='+user.id;
 const badge = r=>r?`<span class="badge-status s${statuses.indexOf(r.status)}">${r.status}</span>`:'';
+// A remaster can retain its original place in a series while showing its own release year.
+function compareSeriesEntries(a,b){
+  return (a.seriesYear??a.year)-(b.seriesYear??b.year);
+}
 function series(g){
   const s=db.series.find(s=>s.order.includes(g.id));
   if(!s)return '';
-  const releases=[...s.order.map(id=>games.get(id)),...(s.releases??[])].sort((a,b)=>a.year-b.year);
+  const releases=[...s.order.map(id=>games.get(id)),...(s.releases??[])].sort(compareSeriesEntries);
 
   const timeline=`<ol class="release-list">${releases.map(item=>{
     const label=`<time>${esc(item.year)}</time><span>${esc(item.title)}</span>`;
@@ -239,7 +243,7 @@ const filterIcons={
 };
 function optionIcon(name,value,index){
   if(name==='Platform'){
-    const platforms=new Map([['','grid'],['PS4','playstation'],['PS5','joystick'],['PC','pc-display']]);
+    const platforms=new Map([['','grid'],['PS4','playstation'],['PS5','console-ps5'],['PC','pc-display']]);
     return platforms.get(value)||'controller';
   }
   return filterIcons[name][index];
@@ -374,6 +378,16 @@ function libraryFilters(statusOptions){
     ${page==='index'?`<button type="button" id="group-series" aria-pressed="false">${icon('sort-down')} Group by series</button>`:''}
   </div>`;
 }
+// Keep the first catalog position of each series within a status.
+function adjacentSeries(items){
+  const blocks=new Map();
+  for(const game of items){
+    const key=game.seriesName?.trim().toLowerCase()||game;
+    if(!blocks.has(key))blocks.set(key,[]);
+    blocks.get(key).push(game);
+  }
+  return [...blocks.values()].flatMap(block=>block.sort(compareSeriesEntries));
+}
 function home(){
   main.innerHTML=`<section class="hero" aria-label="Featured games"></section>
     <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2>${libraryFilters(statuses)}</div>
@@ -417,7 +431,7 @@ function home(){
       return;
     }
     $('#results').innerHTML=[...statuses,undefined].map(status=>{
-      const group=list.filter(g=>library.get(g.id)?.status===status);
+      const group=adjacentSeries(list.filter(g=>library.get(g.id)?.status===status));
       return group.length?`${library.size?`<h3 class="section-name"><i class="dot s${statuses.indexOf(status)}"></i>${status||'Unassigned'} <small>${group.length}</small></h3>`:''}<div class="tiles">${group.map(card).join('')}</div>`:'';
     }).join('');
     watch();
@@ -568,7 +582,7 @@ const draftKey=id=>'games:editor:'+editorPath+':'+id;
 const draftTTL=24*60*60*1000;
 let activeDraft=null, expiryTimer;
 const platformsFor=row=>row?.platforms??(row?[row.platform]:[]);
-const retired=new Set(['destiny','playroom','rev2']);
+const retired=new Set(['destiny','playroom','rev2','city']);
 let sharedCatalog;
 const editableFields=['title','developer','year','description','genres','platforms','seriesName'];
 function gameChanges(game,original){
@@ -580,7 +594,7 @@ function gameChanges(game,original){
 }
 function visibleSeries(entries){
   const groups=new Map(sharedCatalog.series.map(s=>[s.name.toLowerCase(),{...s,order:[]}]));
-  for(const game of [...entries].sort((a,b)=>a.year-b.year)){
+  for(const game of [...entries].sort(compareSeriesEntries)){
     const name=game.seriesName?.trim();
     if(!name)continue;
     const key=name.toLowerCase();

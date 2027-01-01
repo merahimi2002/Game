@@ -4,86 +4,86 @@
     {
       "gameId": "gow",
       "platform": "PS4",
-      "status": "Playing",
       "rating": "Excellent",
-      "finishedAt": null
+      "finishedAt": "2026",
+      "status": "Completed"
     },
     {
       "gameId": "elden",
-      "platform": "PS5",
-      "status": "Playing",
-      "rating": "Good",
-      "finishedAt": null
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "re4",
-      "platform": "PC",
-      "status": "Playing",
-      "rating": "Excellent",
-      "finishedAt": null
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "spider",
       "platform": "PS4",
       "status": "Completed",
-      "rating": "Good",
-      "finishedAt": "2023-04-09"
+      "rating": "Excellent",
+      "finishedAt": "2026-04-09"
     },
     {
       "gameId": "re2",
-      "platform": "PS5",
-      "status": "Completed",
-      "rating": "Excellent",
-      "finishedAt": "2023-05-10"
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "last",
       "platform": "PS4",
       "status": "Completed",
-      "rating": "Excellent",
-      "finishedAt": "2024-06-11"
+      "rating": "Good",
+      "finishedAt": "2026-06-11"
     },
     {
       "gameId": "gta",
       "platform": "PS4",
-      "status": "Completed",
-      "rating": "Good",
-      "finishedAt": "2024-07-12"
+      "rating": null,
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "uncharted",
-      "platform": "PS5",
-      "status": "Completed",
-      "rating": "Average",
-      "finishedAt": "2025-08-13"
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "crash",
       "platform": "PS4",
-      "status": "Completed",
-      "rating": "Good",
-      "finishedAt": "2025-09-14"
+      "rating": null,
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "blackops",
-      "platform": "PC",
-      "status": "Completed",
-      "rating": "Poor",
-      "finishedAt": "2026-10-15"
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "mk",
-      "platform": "PS5",
-      "status": "Completed",
+      "platform": "PS4",
       "rating": "Average",
-      "finishedAt": "2026-11-16"
+      "finishedAt": "2026-11-16",
+      "status": "Completed"
     },
     {
       "gameId": "rdr",
-      "platform": "PC",
-      "status": "Not Started",
+      "platform": "PS4",
       "rating": null,
-      "finishedAt": null
+      "finishedAt": null,
+      "status": "Not Started"
     },
     {
       "gameId": "arkham",
@@ -94,10 +94,10 @@
     },
     {
       "gameId": "miles",
-      "platform": "PC",
-      "status": "Not Started",
-      "rating": null,
-      "finishedAt": null
+      "platform": "PS4",
+      "rating": "Average",
+      "finishedAt": "2026",
+      "status": "Completed"
     },
     {
       "gameId": "ragnarok",
@@ -178,38 +178,38 @@
     },
     {
       "gameId": "dmc3",
-      "platform": "PS4",
-      "status": "Download",
-      "rating": null,
-      "finishedAt": null
+      "platform": "PC",
+      "rating": "Good",
+      "finishedAt": "2026",
+      "status": "Completed"
     },
     {
       "gameId": "dmc4",
       "platform": "PS4",
-      "status": "Download",
-      "rating": null,
-      "finishedAt": null
+      "rating": "Excellent",
+      "finishedAt": "2026",
+      "status": "Completed"
     },
     {
       "gameId": "dmc5",
-      "platform": "PS4",
-      "status": "Download",
-      "rating": null,
-      "finishedAt": null
+      "platform": "PS5",
+      "rating": "Excellent",
+      "finishedAt": "2026",
+      "status": "Completed"
     },
     {
       "gameId": "takes2",
-      "platform": "PS4",
-      "status": "Download",
-      "rating": null,
-      "finishedAt": null
+      "platform": "PS5",
+      "rating": "Excellent",
+      "finishedAt": "2026",
+      "status": "Completed"
     },
     {
       "gameId": "astro",
       "platform": "PS5",
-      "status": "Download",
-      "rating": null,
-      "finishedAt": null
+      "rating": "Good",
+      "finishedAt": "2026",
+      "status": "Completed"
     },
     {
       "gameId": "injustice2",
@@ -227,14 +227,7 @@
     },
     {
       "gameId": "witcher3",
-      "platform": "PS5",
-      "status": "Download",
-      "rating": null,
-      "finishedAt": null
-    },
-    {
-      "gameId": "city",
-      "platform": "PC",
+      "platform": "PS4",
       "status": "Download",
       "rating": null,
       "finishedAt": null
@@ -242,9 +235,58 @@
     {
       "gameId": "spider2",
       "platform": "PS5",
-      "status": "Download",
+      "rating": "Excellent",
+      "finishedAt": "2026",
+      "status": "Completed"
+    },
+    {
+      "gameId": "demons",
+      "platform": "PS5",
       "rating": null,
-      "finishedAt": null
+      "finishedAt": null,
+      "status": "Dropped"
+    },
+    {
+      "gameId": "ds1",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Dropped"
+    },
+    {
+      "gameId": "ds2",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Dropped"
+    },
+    {
+      "gameId": "ds3",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Dropped"
+    },
+    {
+      "gameId": "bloodborne",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Dropped"
+    },
+    {
+      "gameId": "sekiro",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Dropped"
+    },
+    {
+      "gameId": "ac6",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Dropped"
     }
   ]
 }

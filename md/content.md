@@ -42,3 +42,10 @@ ragnarok:2322010 rev2:287290 re3:952060 re4classic:254700 re5:21690 re6:221040 r
 - [Injustice](https://upload.wikimedia.org/wikipedia/en/f/f8/Injustice_Gods_Among_Us_Cover_Art.jpg) · [نما](https://upload.wikimedia.org/wikipedia/en/2/2f/Injustice_screenshot.png)
 
 کاور نسخه اصلی [Batman: Arkham City](https://upload.wikimedia.org/wikipedia/en/0/00/Batman_Arkham_City_Game_Cover.jpg) از ویکی‌مدیا است و تصویر عریض آن با نسخه Return to Arkham مشترک است. تصاویر [Marvel’s Spider-Man 2](https://store.steampowered.com/app/2651280/Marvels_SpiderMan_2/) از Steam با شناسه 2651280 تهیه شده‌اند.
+
+## Dark Souls و بازی‌های مرتبط با FromSoftware
+
+شناسه‌های کاور و بنر فروشگاه Steam با الگوی بالا عبارت‌اند از ds1:570940 ds2:335300 ds3:374320 sekiro:814380 ac6:1888160. سال انتشار Dark Souls Remastered برابر ۲۰۱۸ است و برای ترتیب مجموعه از جایگاه نسخه اصلی سال ۲۰۱۱ استفاده می‌شود.
+
+- [کاور Demon’s Souls](https://upload.wikimedia.org/wikipedia/en/1/11/Demons_Souls_remake_cover_art.jpg) و [نمای بازی](https://upload.wikimedia.org/wikipedia/en/f/fe/Demon_Souls_Remake_screenshot.jpg)
+- [کاور Bloodborne](https://upload.wikimedia.org/wikipedia/en/6/68/Bloodborne_Cover_Wallpaper.jpg) و [نمای بازی](https://upload.wikimedia.org/wikipedia/en/3/36/Bloodborne_Alpha_PlayStation_4_gameplay_screenshot.png)

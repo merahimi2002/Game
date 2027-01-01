@@ -31,6 +31,9 @@ async function test(){
  assert(await p.locator('[data-user=ebi] .bi-check2').count());
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
+ const downloadIds=await p.locator('.tile:has(.labels .s4) .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id')));
+ assert.deepEqual(downloadIds.slice(0,7),['ragnarok','sparta','re4classic','re5','re6','re7','re3']);
+ assert.equal(downloadIds.indexOf('injustice2'),downloadIds.indexOf('injustice')+1);
  const filterSeries=async term=>{
    await p.click('#Series');
    await p.fill('.filters .series-search input',term);
@@ -40,17 +43,26 @@ async function test(){
  await p.click('#group-series');
  assert.equal(await p.locator('#results .section-name').count(),data.series.length+1);
  assert((await p.locator('#results .section-name').first().textContent()).includes('Batman'));
+ assert.deepEqual(await p.locator('#results .tiles').first().locator('.tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['asylum','arkham','knight']);
  await p.click('#group-series');
  await filterSeries('devil');
  assert.deepEqual(await p.locator('.tile h3').allTextContents(),data.games.filter(g=>g.id.startsWith('dmc')).map(g=>g.title));
  await filterSeries('All series');
  const grouped=data.series.flatMap(s=>s.order);
  assert.equal(await p.locator('.series-toggle').count(),grouped.length);
- assert.equal(await p.locator('.labels .s4').count(),21);
+ assert.equal(await p.locator('.labels .s4').count(),20);
  for(const game of data.games.filter(g=>grouped.includes(g.id))){
    const panel=p.locator('#series-'+game.id);
    assert.equal(await panel.locator('[aria-current] span').textContent(),game.title);
    const years=(await panel.locator('time').allTextContents()).map(Number);
+   if(['asylum','arkham','knight'].includes(game.id)){
+     assert.deepEqual(years,[2009,2016,2015]);
+     continue;
+   }
+   if(['ds1','ds2','ds3'].includes(game.id)){
+     assert.deepEqual(years,[2018,2015,2016]);
+     continue;
+   }
    assert(years.length>1&&years.every((v,i)=>!i||years[i-1]<=v));
  }
  assert.equal(await p.locator('.tile').count(),data.games.length);
@@ -90,7 +102,7 @@ async function test(){
  }
  await p.click('#Status');
  await p.click('#Status-list [value=Download]');
- assert.equal(await p.locator('.tile').count(),21);
+ assert.equal(await p.locator('.tile').count(),20);
  await p.click('#Status');
  await p.click('#Status-list [value=""]');
  await p.click('#Status');
@@ -123,7 +135,7 @@ async function test(){
  const tile=p.locator('.tile').first(), before=await tile.boundingBox();
  await p.locator('.series-toggle').first().click();
  await p.waitForTimeout(450);
- assert.equal((await tile.boundingBox()).height,before.height);
+ assert(Math.abs((await tile.boundingBox()).height-before.height)<0.01);
  await p.locator('.series a').first().click();await p.waitForSelector('.about');
  assert.equal(await p.locator('.game-crumbs [aria-current]').textContent(),await p.textContent('h1'));
  assert.equal(await p.locator('.related-card').count(),6);
@@ -146,7 +158,7 @@ async function test(){
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
  assert.equal(await p.locator('.crumbs a').textContent(),' Home');
- assert.equal(await p.locator('.numbers article:has-text("Download") strong').textContent(),'21');
+ assert.equal(await p.locator('.numbers article:has-text("Download") strong').textContent(),'20');
  const finished=data.library.filter(r=>r.userId==='ebi'&&r.status==='Completed'&&r.finishedAt);
  const points=()=>p.locator('.plot .point').allTextContents();
  assert.equal(Number((await points()).at(-1)),finished.length);

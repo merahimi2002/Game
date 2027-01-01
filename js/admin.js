@@ -541,7 +541,8 @@ function openCalendar(value,commit){
   const pad=n=>String(n).padStart(2,'0');
   const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
   const today=new Date();
-  let cursor=value?new Date(value+'T12:00:00'):today;
+  const start=value?.length===4?value+'-01-01':value;
+  let cursor=start?new Date(start+'T12:00:00'):today;
   const monthName=d=>d.toLocaleDateString('en-US',{month:'long'});
   const min=1000,max=9999;
   dialog.innerHTML=`<div class="dialog-title"><h2 id="calendar-title">Finish date</h2>

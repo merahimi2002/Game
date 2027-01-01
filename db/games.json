@@ -140,7 +140,8 @@
       ],
       "description": "Inside a prison built across a district of Gotham, Batman investigates a plan known as Protocol 10. Glide between rooftops, study patrols and strike from the shadows.",
       "cover": "Image/covers/arkham.webp",
-      "background": "Image/backgrounds/arkham.webp"
+      "background": "Image/backgrounds/arkham.webp",
+      "seriesYear": 2011
     },
     {
       "id": "blackops",
@@ -589,22 +590,6 @@
       "background": "Image/backgrounds/witcher3.webp"
     },
     {
-      "id": "city",
-      "title": "Batman: Arkham City",
-      "year": 2011,
-      "developer": "Rocksteady Studios",
-      "genres": [
-        "Action",
-        "Stealth"
-      ],
-      "platforms": [
-        "PC"
-      ],
-      "description": "Bruce Wayne is thrown into Gotham’s walled prison district. Follow radio signals, interrogate informants and glide above rival gangs to uncover Hugo Strange’s plan.",
-      "cover": "Image/covers/city.webp",
-      "background": "Image/backgrounds/arkham.webp"
-    },
-    {
       "id": "spider2",
       "title": "Marvel’s Spider-Man 2",
       "year": 2023,
@@ -620,6 +605,125 @@
       "description": "Peter Parker and Miles Morales swing across Brooklyn and Queens as Kraven arrives in New York. Switch between the two heroes, glide on web wings and confront the power of the symbiote.",
       "cover": "Image/covers/spider2.webp",
       "background": "Image/backgrounds/spider2.webp"
+    },
+    {
+      "id": "demons",
+      "title": "Demon’s Souls",
+      "year": 2020,
+      "developer": "Bluepoint Games / Japan Studio",
+      "genres": [
+        "Action RPG",
+        "Dark Fantasy"
+      ],
+      "platforms": [
+        "PS5"
+      ],
+      "description": "A thick fog has sealed Boletaria away from the world. Return to the Nexus between expeditions, spend the souls you recover and face the demons guarding each archstone in this PS5 remake.",
+      "cover": "Image/covers/demons.webp",
+      "background": "Image/backgrounds/demons.webp"
+    },
+    {
+      "id": "ds1",
+      "title": "Dark Souls Remastered",
+      "year": 2018,
+      "developer": "FromSoftware / QLOC",
+      "genres": [
+        "Action RPG",
+        "Dark Fantasy"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "Ring the Bells of Awakening in Lordran. An elevator, a locked door or a ladder can turn a dangerous journey back to a bonfire into a shortcut.",
+      "cover": "Image/covers/ds1.webp",
+      "background": "Image/backgrounds/ds1.webp",
+      "seriesYear": 2011
+    },
+    {
+      "id": "ds2",
+      "title": "Dark Souls II: Scholar of the First Sin",
+      "year": 2015,
+      "developer": "FromSoftware",
+      "genres": [
+        "Action RPG",
+        "Dark Fantasy"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "A curse draws you to Drangleic. Follow the paths out of Majula, hunt the bearers of great souls and explore the three lost kingdoms included in this edition.",
+      "cover": "Image/covers/ds2.webp",
+      "background": "Image/backgrounds/ds2.webp"
+    },
+    {
+      "id": "ds3",
+      "title": "Dark Souls III",
+      "year": 2016,
+      "developer": "FromSoftware",
+      "genres": [
+        "Action RPG",
+        "Dark Fantasy"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "The Lords of Cinder have abandoned their thrones. Cross the crumbling lands around Lothric and mix weapon skills with precisely timed dodges to bring them back.",
+      "cover": "Image/covers/ds3.webp",
+      "background": "Image/backgrounds/ds3.webp"
+    },
+    {
+      "id": "bloodborne",
+      "title": "Bloodborne",
+      "year": 2015,
+      "developer": "FromSoftware",
+      "genres": [
+        "Action RPG",
+        "Horror"
+      ],
+      "platforms": [
+        "PS4"
+      ],
+      "description": "A night of hunting begins in Yharnam. Transform your weapon mid-combo, interrupt attacks with a firearm and strike back quickly to recover lost health.",
+      "cover": "Image/covers/bloodborne.webp",
+      "background": "Image/backgrounds/bloodborne.webp"
+    },
+    {
+      "id": "sekiro",
+      "title": "Sekiro: Shadows Die Twice",
+      "year": 2019,
+      "developer": "FromSoftware",
+      "genres": [
+        "Action",
+        "Stealth"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "A shinobi sets out to rescue his young lord in war-torn Ashina. Grapple onto rooftops and deflect a flurry of sword strikes to break an opponent’s posture.",
+      "cover": "Image/covers/sekiro.webp",
+      "background": "Image/backgrounds/sekiro.webp"
+    },
+    {
+      "id": "ac6",
+      "title": "Armored Core VI: Fires of Rubicon",
+      "year": 2023,
+      "developer": "FromSoftware",
+      "genres": [
+        "Action",
+        "Mecha"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Pilot a custom-built Armored Core on Rubicon 3. Swap out legs, boosters and weapons between contracts as rival corporations struggle for control of a resource called Coral.",
+      "cover": "Image/covers/ac6.webp",
+      "background": "Image/backgrounds/ac6.webp"
     }
   ],
   "series": [
@@ -655,9 +759,8 @@
       "name": "Batman: Arkham",
       "order": [
         "asylum",
-        "city",
-        "knight",
-        "arkham"
+        "arkham",
+        "knight"
       ]
     },
     {
@@ -687,6 +790,14 @@
       "order": [
         "injustice",
         "injustice2"
+      ]
+    },
+    {
+      "name": "Dark Souls",
+      "order": [
+        "ds1",
+        "ds2",
+        "ds3"
       ]
     }
   ]
