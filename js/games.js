@@ -86,11 +86,22 @@ function series(g){
     <progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress>
     ${s.order.map(id=>`<a href="${link(games.get(id))}">${esc(games.get(id).title)} ${badge(library.get(id))}</a>`).join('')}
     </section>`;
-  return `<details class="series" ${page==='game'?'open':''}>
-    <summary>Show Series ${icon('chevron-down')}<span>${n} / ${s.order.length}</span></summary>
-    <strong>${esc(s.name)}</strong>
-    ${s.order.map(id=>`<a href="${link(games.get(id))}">${esc(games.get(id).title)} ${badge(library.get(id))}</a>`).join('')}
-    </details><progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress>`;
+  const others=s.order.filter(id=>id!==g.id);
+  if(!others.length)return '';
+  return `<section class="related reveal" aria-labelledby="related-title">
+    <div class="related-head">
+      <h2 id="related-title">More in <span>${esc(s.name)}</span></h2>
+      <div class="series-progress"><progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress> ${n} / ${s.order.length} completed</div>
+    </div>
+    <div class="related-grid">${others.map(id=>{
+      const game=games.get(id),record=library.get(id);
+      return `<a class="glass related-card" href="${link(game)}">
+        <div class="art">${icon('controller')}${image(game.cover,'poster',false)}</div>
+        <div class="related-copy"><div class="part">${esc(game.year)} · ${esc(game.genres[0])}</div>
+          <h3>${esc(game.title)}</h3><div class="related-meta">${badge(record)}${cardStars(record?.rating)}</div>
+        </div>${icon('arrow-up-right')}</a>`;
+    }).join('')}</div>
+  </section>`;
 }
 const starCounts={Excellent:5,Good:4,Average:3,Poor:1};
 function cardStars(rating){
@@ -306,19 +317,53 @@ function home(){
   $('.bar').oninput=filter;
   filter();
 }
+function gameCrumbs(title){
+  return `<nav class="crumbs game-crumbs" aria-label="Breadcrumb">
+    <a href="index.html">${icon('house-door')} Home</a>${icon('chevron-right')}
+    <a href="index.html#collection">Library</a>${icon('chevron-right')}
+    <span aria-current="page">${esc(title)}</span>
+  </nav>`;
+}
 function details(){
   const g=games.get(params.get('id'));
-  if(!g){main.innerHTML='<h1>Game not found</h1><a href="index.html">Back to Home</a>';return}
+  if(!g){main.innerHTML=gameCrumbs('Game not found')+'<h1>Game not found</h1><a href="index.html#collection">Back to library</a>';return}
   document.title=g.title+' · Games';
   const r=library.get(g.id);
-  main.innerHTML=`<a class="back" href="index.html#collection">${icon('arrow-left')} All games</a>
-    <article class="hero detail">${image(g.background,'scene',false)}
-    <div class="copy"><div class="eyebrow">${esc(g.developer)} · ${esc(g.year)}</div>
-    <h1>${esc(g.title)}</h1><p>${esc(g.genres.join(' · '))}</p></div></article>
-    <section class="about"><div class="art">${esc(g.title)}${image(g.cover,'poster',false)}</div>
-    <div><h2>Overview</h2><p>${esc(g.description)}</p>
-    <dl>${Object.entries({Platforms:g.platforms.join(' / '),Profile:user.name,Status:r?.status||'Unassigned','Played on':r?.platform,Rating:r?.rating,Finished:r?.finishedAt}).filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    ${series(g)}</div></section>`;
+  const fact=(symbol,label,value)=>`<div><dt>${icon(symbol)} ${label}</dt><dd>${value||'—'}</dd></div>`;
+  main.innerHTML=`${gameCrumbs(g.title)}
+    <article class="hero detail">
+      ${image(g.background,'scene',false)}
+      <div class="detail-heading">
+        <div class="art">${icon('controller')}${image(g.cover,'poster',false)}</div>
+        <div class="game-heading">
+          <div class="eyebrow">${esc(g.developer)}${g.year?' · '+esc(g.year):''}</div>
+          <h1>${esc(g.title)}</h1>
+          <div class="genre-tags">${g.genres.map(v=>`<span>${esc(v)}</span>`).join('')}</div>
+        </div>
+      </div>
+    </article>
+    <section class="about">
+      <article class="glass overview">
+        <h2>${icon('journal-text')} Overview</h2>
+        <p>${esc(g.description)||'No description available.'}</p>
+        <dl>
+          ${fact('code-square','Developer',esc(g.developer))}
+          ${fact('calendar3','Release year',esc(g.year))}
+          ${fact('controller','Platforms',g.platforms.map(v=>`<span class="platform-tag">${esc(v)}</span>`).join(' '))}
+        </dl>
+      </article>
+      <article class="glass record">
+        <div class="record-title">${avatar(user)}<h2>${esc(user.name)}’s library</h2></div>
+        <dl>
+          ${fact('activity','Status',badge(r)||'Unassigned')}
+          ${fact('star','Rating',cardStars(r?.rating)||'Not rated')}
+          ${fact('controller','Platform',esc(r?.platform))}
+          ${r?.finishedAt?fact('calendar-check','Finished',`<time datetime="${esc(r.finishedAt)}">${esc(r.finishedAt)}</time>`):''}
+        </dl>
+      </article>
+    </section>
+    ${series(g)}`;
+  watch();
 }
 function completionTrend(years,cumulative){
   const keys=[...years.keys()].sort();

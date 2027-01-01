@@ -83,6 +83,22 @@ async function test(){
  await p.waitForTimeout(450);
  assert.equal((await tile.boundingBox()).height,before.height);
  await p.locator('.series a').first().click();await p.waitForSelector('.about');
+ assert.equal(await p.locator('.game-crumbs [aria-current]').textContent(),await p.textContent('h1'));
+ assert.equal(await p.locator('.related-card').count(),1);
+ const firstId=new URL(p.url()).searchParams.get('id');
+ const other=firstId==='re4'?'re2':'re4';
+ assert.equal(await p.locator('.related-card img').getAttribute('src'),data.games.find(g=>g.id===other).cover);
+ await p.locator('.related-card').click();
+ await p.waitForSelector('.record');
+ assert.equal(new URL(p.url()).searchParams.get('id'),other);
+ assert.equal(new URL(p.url()).searchParams.get('user'),'ebi');
+ if(process.env.DETAIL_PREVIEW){
+   await p.waitForTimeout(600);
+   await p.screenshot({path:'details-desktop.png',fullPage:true});
+ }
+ await p.goto(url+'game.html?id=gow');
+ await p.waitForSelector('.about');
+ assert.equal(await p.locator('.related').count(),0);
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
  assert.equal(await p.locator('.crumbs a').textContent(),' Home');
@@ -121,6 +137,14 @@ async function test(){
  for(const path of ['index.html','stats.html','game.html?id=spider','game.html?id=missing']){
   await p.goto(url+path);await p.waitForSelector('h1');
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),path);
+  if(path.includes('spider')){
+    await p.locator('.related-card').scrollIntoViewIfNeeded();
+    await p.waitForTimeout(500);
+    assert(await p.locator('.related-card img').evaluate(img=>img.naturalWidth>0));
+    await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await p.waitForTimeout(150);
+    if(process.env.DETAIL_PREVIEW)await p.screenshot({path:'details-mobile.png',fullPage:true});
+  }
  }
  assert.deepEqual(errors,[]);console.log('PASS');
  }finally{await b.close()}
