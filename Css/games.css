@@ -58,7 +58,8 @@ option{background:var(--surface)}
 .search{color:var(--muted)}
 .search input{width:175px;color:var(--text)}
 .search input::placeholder{color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 20px;align-items:start}
+#results{--columns:5}
+.tiles{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:24px 20px;align-items:start}
 .tile{overflow:hidden;transition:transform .3s,border-color .3s}
 .tile:hover{transform:translateY(-5px);border-color:var(--first)}
 .art{position:relative;display:grid;place-items:center;text-align:center;aspect-ratio:3/4;overflow:hidden;background:radial-gradient(circle at 90% 0%,color-mix(in srgb,var(--first) 45%,#181818),#181818);color:white}
@@ -95,14 +96,14 @@ footer{justify-content:space-between;padding:40px 0}
 .reveal{transition:opacity .38s,transform .38s}
 .waiting{opacity:0;transform:translateY(18px)}
 @keyframes appear{from{opacity:.3}}
-@media(max-width:1100px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.bar h2{width:100%}}
-@media(max-width:850px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.brand{margin-right:auto}nav{gap:16px}.tools{gap:6px}.search{flex:1}.search input{width:100%}}
+@media(max-width:1100px){#results{--columns:4}.bar h2{width:100%}}
+@media(max-width:850px){#results{--columns:3}.brand{margin-right:auto}nav{gap:16px}.tools{gap:6px}.search{flex:1}.search input{width:100%}}
 @media(max-width:680px){
  nav{height:64px;gap:12px}.brand{font-size:20px;gap:5px}.brand i{font-size:24px}
  header nav>a:not(.brand){font-size:0;gap:0}header nav>a i{font-size:17px}
  .tools>button,.tools summary{height:32px;min-width:32px;font-size:15px}
  .tools summary:has(.avatar){padding:0}.tools summary span:not(.avatar),.tools summary .bi-chevron-down{display:none}
- .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+ #results{--columns:2}.tiles{gap:14px 10px}
  
  .bar{margin:22px 0 16px;gap:8px}
  .search{flex-basis:100%}main.wrap{padding-top:16px}.hero{border-radius:19px}
@@ -598,3 +599,15 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
   content:"";width:1.3em;height:1.3em;vertical-align:-.28em;background:currentColor;
   mask:url("../Image/console-ps5.svg") center/contain no-repeat
 }
+
+.game-group .tiles[hidden]{display:none}
+.game-group .section-name:has(button):after{display:none}
+.section-name button{display:flex;align-items:center;width:100%;gap:10px;text-align:left;font:inherit;scroll-margin-top:94px}
+.section-name button span{min-width:0;overflow-wrap:anywhere}
+.section-name button:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--glow),var(--line))}
+.section-name button .bi-chevron-up{order:1;flex:none;display:grid;place-items:center;width:32px;height:32px;font-size:14px;border:1px solid var(--line);border-radius:50%;background:var(--glow);transition:transform .4s,background .4s}
+.section-name button[aria-expanded=false] .bi-chevron-up{transform:rotate(180deg)}
+.group-actions:not(:empty){display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.group-actions button{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:24px;padding:11px 20px;background:linear-gradient(120deg,var(--glow),var(--line));font-size:14px;font-weight:600}
+.group-actions button:hover,.section-name button:hover .bi-chevron-up{background:var(--blend);color:var(--ink)}
+.group-actions button:focus-visible,.section-name button:focus-visible{outline:2px solid var(--second);outline-offset:4px}

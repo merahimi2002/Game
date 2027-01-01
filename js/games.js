@@ -10,7 +10,7 @@ const icon = name => `<i class="bi bi-${name}" aria-hidden="true"></i>`;
 const palettes = [['#adf474','#55daca'],['#be9dff','#ff84bc'],['#64cbff','#797cff'],['#ffbe72','#ff7364']];
 let db, user, library, games, theme, slideTimer, observer;
 const path = p => typeof p==='string' && /^Image\/[\w./-]+$/.test(p) && !p.includes('..') ? p : '';
-const image = (p,cls='poster',lazy=true) => path(p) ? `<img alt="" class="${cls}" src="${p}" ${lazy?'loading="lazy"':''}>` : '';
+const image = (p,cls='poster',lazy=true) => path(p) ? `<img alt="" class="${cls}" ${lazy&&page==='index'?'data-src':'src'}="${p}" ${lazy?'loading="lazy"':''}>` : '';
 document.addEventListener('error',e=>{
   if(e.target.tagName==='IMG') e.target.remove();
 },true);
@@ -138,7 +138,8 @@ function cardStars(rating){
   return `<span class="card-stars" role="img" aria-label="${label}" title="${label}">${icon('star-fill').repeat(filled)}${icon('star').repeat(5-filled)}</span>`;
 }
 function card(g){
-  const r=library.get(g.id), panel=series(g);
+  const r=library.get(g.id);
+  const panel=g.seriesName?.trim()?`<section class="series" id="series-${g.id}" data-game="${g.id}" inert></section>`:'';
   return `<article class="tile reveal">
     <a class="art" href="${link(g)}" aria-label="${esc(g.title)}"><span>${esc(g.title)}</span>${image(g.cover)}
     <div class="labels"><small data-platform="${esc(r?.platform||g.platforms[0])}">${esc(r?platformsFor(r).join(' · '):g.platforms[0])}</small>${badge(r)}</div></a>
@@ -152,7 +153,12 @@ function toggleSeries(button,open){
   button.setAttribute('aria-expanded',String(open));
   button.title=open?'Hide series':'Show series';
   button.innerHTML=icon(open?'x-lg':'layers-fill');
-  const section=document.getElementById(button.getAttribute('aria-controls'));
+  let section=document.getElementById(button.getAttribute('aria-controls'));
+  if(open&&section.dataset.game){
+    const id=section.id;
+    section.outerHTML=series(games.get(section.dataset.game));
+    section=document.getElementById(id);
+  }
   section.inert=!open;
   const panel=section.querySelector('.release-list');
   if(open){
@@ -171,14 +177,28 @@ document.addEventListener('keydown',e=>{
   const button=$('.series-toggle[aria-expanded=true]');
   if(e.key==='Escape' && button){toggleSeries(button,false);button.focus()}
 });
+let coverObserver,collectionObserver;
 function watch(){
   observer?.disconnect();
+  coverObserver?.disconnect();
+  if(page==='index'){
+    coverObserver=new IntersectionObserver(entries=>{
+      for(const {isIntersecting,target} of entries){
+        if(!isIntersecting||!target.isConnected||!target.dataset.src)continue;
+        target.src=target.dataset.src;
+        delete target.dataset.src;
+        coverObserver.unobserve(target);
+      }
+    },{rootMargin:'360px 0px'});
+    document.querySelectorAll('img[data-src]').forEach(img=>coverObserver.observe(img));
+  }
   if(reduced.matches)return;
   observer=new IntersectionObserver(entries=>entries.forEach(e=>{
     if(e.isIntersecting){e.target.classList.remove('waiting');observer.unobserve(e.target)}
   }),{rootMargin:'60px'});
   document.querySelectorAll('.reveal').forEach(el=>{
     if(el.getBoundingClientRect().top>innerHeight){el.classList.add('waiting');observer.observe(el)}
+    else el.classList.remove('waiting');
   });
 }
 function banner(){
@@ -395,6 +415,83 @@ function home(){
     <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2>${libraryFilters(statuses)}</div>
     <div id="results"></div></section>`;
   banner();
+  const results=$('#results'),groupToggle=$('#group-series');
+  const storageKey='collection:'+user.id;
+  const closed=new Set();
+  try{
+    const saved=JSON.parse(read(storageKey));
+    if(Array.isArray(saved?.closed))saved.closed.forEach(key=>closed.add(key));
+    groupToggle.setAttribute('aria-pressed',String(saved?.grouped===true));
+  }catch{}
+  const grouped=()=>groupToggle.getAttribute('aria-pressed')==='true';
+  const remember=()=>save(storageKey,JSON.stringify({closed:[...closed],grouped:grouped()}));
+  const batches=new Map();
+  const capacity=()=>{
+    const columns=Number(getComputedStyle(results).getPropertyValue('--columns'));
+    return columns*(columns===2?3:2);
+  };
+  let limit=capacity();
+  collectionObserver?.disconnect();
+  collectionObserver=new ResizeObserver(()=>{
+    const next=capacity();
+    if(limit!==next){limit=next;filter()}
+  });
+  collectionObserver.observe(results);
+
+  function showGroups(groups,filtered){
+    results.replaceChildren();
+    for(const {key,name,items,marker} of groups){
+      if(!items.length)continue;
+      const section=document.createElement('section');
+      section.className='game-group';
+      const id='games-'+results.childElementCount;
+      const title=`${marker}<span>${esc(name)}</span><small>${items.length}</small>`;
+      section.innerHTML=`<h3 class="section-name">${filtered?title:`<button type="button" aria-controls="${id}">${title}${icon('chevron-up')}</button>`}</h3>
+        <div class="tiles" id="${id}"></div><div class="group-actions"></div>`;
+      const heading=section.querySelector('button'),grid=section.querySelector('.tiles'),actions=section.lastElementChild;
+      function draw(animate=false){
+        const collapsed=!filtered&&closed.has(key);
+        heading?.setAttribute('aria-expanded',String(!collapsed));
+        grid.hidden=collapsed;
+        const count=filtered?items.length:collapsed?0:Math.min(items.length,limit*(batches.get(key)||1));
+        while(grid.childElementCount>count)grid.lastElementChild.remove();
+        const start=grid.childElementCount;
+        grid.insertAdjacentHTML('beforeend',items.slice(start,count).map(card).join(''));
+        if(animate&&!reduced.matches){
+          for(const tile of [...grid.children].slice(start)){
+            tile.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
+          }
+        }
+        const remaining=items.length-count;
+        actions.innerHTML=filtered||collapsed?'':`
+          ${remaining?`<button data-more aria-controls="${id}">Show more (${remaining}) ${icon('chevron-down')}</button>`:''}
+          ${count>limit?`<button data-less aria-controls="${id}">Show less ${icon('chevron-up')}</button>`:''}`.trim();
+      }
+      if(heading)heading.onclick=()=>{
+        if(closed.has(key))closed.delete(key);
+        else {closed.add(key);batches.delete(key)}
+        remember();draw(true);watch();
+      };
+      actions.onclick=e=>{
+        const button=e.target.closest('button');
+        if(!button)return;
+        const more=button.hasAttribute('data-more');
+        if(more)batches.set(key,(batches.get(key)||1)+1);
+        else batches.delete(key);
+        const start=grid.childElementCount;
+        draw(more);
+        watch();
+        if(more)grid.children[start]?.querySelector('a')?.focus({preventScroll:true});
+        else{
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+        }
+      };
+      draw();
+      results.append(section);
+    }
+    watch();
+  }
   function filter(){
     const query=$('input[type=search]').value.trim().toLowerCase();
     syncSeriesPicker('Series',db.series,$('#Series').value,filter);
@@ -418,29 +515,30 @@ function home(){
       };
       return;
     }
-    if($('#group-series').getAttribute('aria-pressed')==='true'||selectedSeries){
-      const groups=[...db.series].sort((a,b)=>a.name.localeCompare(b.name));
-      const filtered=new Map(list.map(g=>[g.id,g]));
-      const standalone=list.filter(g=>!g.seriesName?.trim()).sort((a,b)=>a.title.localeCompare(b.title));
-      const section=(name,items)=>items.length?`<h3 class="section-name">${icon('layers')} ${esc(name)} <small>${items.length}</small></h3><div class="tiles">${items.map(card).join('')}</div>`:'';
-      $('#results').innerHTML=groups.map(group=>section(group.name,group.order.map(id=>filtered.get(id)).filter(Boolean))).join('')+section('No series',standalone);
+    const filtered=!!(query||selectedSeries||$('#Status').value||$('#Platform').value||$('#Rating').value);
+    if(grouped()||selectedSeries){
+      const byId=new Map(list.map(g=>[g.id,g]));
+      const groups=[...db.series].sort((a,b)=>a.name.localeCompare(b.name)).map(s=>({
+        key:'series:'+s.name.toLowerCase(),name:s.name,marker:icon('layers'),
+        items:s.order.map(id=>byId.get(id)).filter(Boolean)
+      }));
+      groups.push({key:'standalone',name:'No series',marker:icon('layers'),
+        items:list.filter(g=>!g.seriesName?.trim()).sort((a,b)=>a.title.localeCompare(b.title))});
+      showGroups(groups,filtered);
+    }else if(query){
+      results.innerHTML=`<div class="tiles">${list.map(card).join('')}</div>`;
       watch();
-      return;
+    }else{
+      showGroups([...statuses,undefined].map((status,i)=>({
+        key:'status:'+status,name:status||'Unassigned',marker:`<i class="dot s${i}"></i>`,
+        items:adjacentSeries(list.filter(g=>library.get(g.id)?.status===status))
+      })),filtered);
     }
-    if(query){
-      $('#results').innerHTML=`<div class="tiles">${list.map(card).join('')}</div>`;
-      watch();
-      return;
-    }
-    $('#results').innerHTML=[...statuses,undefined].map(status=>{
-      const group=adjacentSeries(list.filter(g=>library.get(g.id)?.status===status));
-      return group.length?`${library.size?`<h3 class="section-name"><i class="dot s${statuses.indexOf(status)}"></i>${status||'Unassigned'} <small>${group.length}</small></h3>`:''}<div class="tiles">${group.map(card).join('')}</div>`:'';
-    }).join('');
-    watch();
   }
   $('#group-series').onclick=e=>{
     const button=e.currentTarget;
     button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+    remember();
     closePicker(button.closest('.picker'),true);
     filter();
   };

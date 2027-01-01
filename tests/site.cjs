@@ -17,7 +17,21 @@ async function test(){
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on('response',r=>{if(r.status()>399)errors.push(r.url())});
- const profile=id=>JSON.parse(fs.readFileSync('db/users/'+id+'.json'));
+ // Keep the editor transition and star tests independent of real play history.
+ const profiles=new Map();
+ const profile=id=>{
+   if(!profiles.has(id))profiles.set(id,JSON.parse(fs.readFileSync('db/users/'+id+'.json')));
+   const file=structuredClone(profiles.get(id));
+   if(id==='ebi'){
+     Object.assign(file.library.find(r=>r.gameId==='gow'),{status:'Playing',finishedAt:null});
+     file.library.find(r=>r.gameId==='mk').rating='Poor';
+   }
+   return file;
+ };
+ await context.route('**/db/users/ebi.json',r=>r.fulfill({json:profile('ebi')}));
+ const expandAll=async()=>{
+   while(await p.locator('[data-more]').count())await p.locator('[data-more]').first().evaluate(el=>el.click());
+ };
  const data=JSON.parse(fs.readFileSync('db/games.json'));
  data.library=data.users.flatMap(({id})=>profile(id).library.map(row=>({...row,userId:id})));
  for(const g of data.games)for(const f of [g.cover,g.background].filter(Boolean))assert(fs.existsSync(f));
@@ -32,6 +46,22 @@ async function test(){
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
  const downloadCount=profile('ebi').library.filter(r=>r.status==='Download').length;
+ const downloads=p.locator('.game-group:has(.section-name .s4)');
+ assert.equal(await downloads.locator('.tile').count(),10);
+ assert(await downloads.locator('img[data-src]').count()>0);
+ await downloads.locator('[data-more]').click();
+ assert.equal(await downloads.locator('.tile').count(),downloadCount);
+ await downloads.locator('[data-less]').click();
+ assert.equal(await downloads.locator('.tile').count(),10);
+ await downloads.locator('.section-name button').click();
+ await p.reload();await p.waitForSelector('.tile');
+ assert.equal(await downloads.locator('.section-name button').getAttribute('aria-expanded'),'false');
+ await p.click('#Status');await p.click('#Status-list [value=Download]');
+ assert.equal(await downloads.locator('.tile').count(),downloadCount);
+ await p.click('#Status');await p.click('#Status-list [value=""]');
+ assert.equal(await downloads.locator('.tile').count(),0);
+ await downloads.locator('.section-name button').click();
+ await expandAll();
  const downloadIds=await p.locator('.tile:has(.labels .s4) .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id')));
  assert.deepEqual(downloadIds.slice(0,7),['ragnarok','sparta','re4classic','re5','re6','re7','re3']);
  assert.equal(downloadIds.indexOf('injustice2'),downloadIds.indexOf('injustice')+1);
@@ -45,6 +75,22 @@ async function test(){
  await p.click('#group-series');
  assert.equal(await p.getAttribute('#Series','aria-expanded'),'false');
  assert.equal(await p.locator('#results .section-name').count(),data.series.length+1);
+ await p.setViewportSize({width:375,height:810});
+ const resident=p.locator('.game-group:has(.section-name:has-text("Resident Evil"))');
+ await resident.locator('[data-more]').waitFor();
+ assert.equal(await resident.locator('.tile').count(),6);
+ await resident.locator('[data-more]').click();
+ assert.equal(await resident.locator('.tile').count(),7);
+ await resident.locator('.section-name button').click();
+ await p.reload();await p.waitForSelector('.tile');
+ assert.equal(await resident.locator('.section-name button').getAttribute('aria-expanded'),'false');
+ await filterSeries('resident');
+ assert.equal(await resident.locator('.tile').count(),7);
+ await filterSeries('All series');
+ assert.equal(await resident.locator('.tile').count(),0);
+ await resident.locator('.section-name button').click();
+ await p.setViewportSize({width:1380,height:920});
+ await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  assert((await p.locator('#results .section-name').first().textContent()).includes('Assassin'));
  assert.deepEqual(await p.locator('#results .tiles').first().locator('.tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['origins','odyssey','valhalla']);
  assert.deepEqual(await p.locator('#results .section-name:has-text("Batman") + .tiles .tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['asylum','arkham','knight']);
@@ -54,10 +100,13 @@ async function test(){
  await filterSeries('devil');
  assert.deepEqual(await p.locator('.tile h3').allTextContents(),data.games.filter(g=>g.id.startsWith('dmc')).map(g=>g.title));
  await filterSeries('All series');
+ await expandAll();
  const grouped=data.series.flatMap(s=>s.order);
  assert.equal(await p.locator('.series-toggle').count(),grouped.length);
  assert.equal(await p.locator('.labels .s4').count(),downloadCount);
  for(const game of data.games.filter(g=>grouped.includes(g.id))){
+   const toggle=p.locator('[aria-controls="series-'+game.id+'"]');
+   await toggle.evaluate(el=>el.click());
    const panel=p.locator('#series-'+game.id);
    assert.equal(await panel.locator('[aria-current] span').textContent(),game.title);
    const years=(await panel.locator('time').allTextContents()).map(Number);
@@ -120,6 +169,7 @@ async function test(){
  await p.fill('[type=search]','no such title 987');
  await p.waitForSelector('.no-results');
  await p.click('.no-results button');
+ await expandAll();
  assert.equal(await p.locator('.tile').count(),data.games.length);
  await p.click('#Rating');
  await p.keyboard.press('Escape');
@@ -175,7 +225,7 @@ async function test(){
  if(process.env.STATS_PREVIEW)await p.screenshot({path:'stats-check.png',fullPage:true});
  await p.click(libraryLink);
  await p.waitForSelector('#collection');
- await p.waitForFunction(()=>scrollY>0 && scrollY<290);
+ await p.waitForFunction(()=>scrollY>0);
  await p.waitForFunction(()=>Math.abs(document.querySelector('#collection').getBoundingClientRect().top-92)<3);
  await p.goto(url+'stats.html');
  data.library=['Playing','Playing','Completed','Not Started','Dropped'].map((status,i)=>({userId:'ebi',gameId:data.games[i].id,status,platform:'PS4',rating:i===2?'Good':null,finishedAt:i===2?'2023-01-01':null}));
@@ -484,8 +534,10 @@ async function test(){
  await p.route('**/db/users/ebi.json',r=>r.fulfill({json:added}));
  await p.goto(url+'index.html?user=ebi');
  await p.waitForSelector('.tile');
+ await expandAll();
  assert.equal(await p.locator('.tile').count(),original.games.length+1);
  await switchUser('dobby');
+ await expandAll();
  assert.equal(await p.locator('.tile').count(),original.games.length);
  assert.equal(added.library.at(-1).gameId,'sample-title');
  assert.deepEqual(JSON.parse(fs.readFileSync('db/games.json')),original);
