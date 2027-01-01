@@ -189,8 +189,39 @@ async function test(){
  await switchUser('gust');
  assert.deepEqual(await download('gust'),profile('gust'));
  await switchUser('ebi');
- await row.locator('[data-field=status]').selectOption('Completed');
- await row.locator('[data-field=finishedAt]').fill('2025-03-21');
+ const choose=async (entry,field,value)=>{
+   await entry.locator('[data-field='+field+']').click();
+   await entry.locator('[role=option][value="'+value+'"]:visible').click();
+ };
+ assert.equal(await p.locator('#entries .editor-row').count(),10);
+ await choose(row,'platform','PC');
+ assert.equal(await row.locator('[data-field=platform] span').textContent(),'PC');
+ await p.click('[data-page-number="2"]');
+ assert.equal(await p.locator('#entries .editor-row').count(),6);
+ await p.click('[data-page-number="1"]');
+ assert.equal(await row.locator('[data-field=platform] span').textContent(),'PC');
+ await row.locator('[data-undo]').click();
+ await choose(row,'status','Completed');
+ await row.locator('[data-field=finishedAt]').click();
+ await p.fill('#year-field','2024');
+ await p.keyboard.press('Enter');
+ const goToMonth=async target=>{
+   for(let i=0;i<12&&await p.textContent('#month-name')!==target;i++)await p.click('[data-action=prev]');
+ };
+ await goToMonth('February');
+ await p.fill('#year-field','2024');await p.keyboard.press('Enter');
+ await p.click('[data-date="2024-02-29"]');
+ assert((await row.locator('.date-control').textContent()).includes('2024-02-29'));
+ await row.locator('.date-control').click();
+ await p.click('[data-action=clear]');
+ await row.locator('.date-control').click();
+ await goToMonth('March');
+ await p.fill('#year-field','2025');await p.keyboard.press('Enter');
+ if(process.env.EDITOR_PREVIEW){
+   await p.waitForTimeout(420);
+   await p.screenshot({path:'calendar-preview.png'});
+ }
+ await p.click('[data-date="2025-03-21"]');
  await row.locator('[data-rating=Fair]').click();
  assert.equal(await row.locator('.bi-star-fill').count(),2);
  await p.click('#Rating');
@@ -220,7 +251,7 @@ async function test(){
  await p.fill('input[name=title]','Sample title');
  await p.fill('input[name=genres]','Action, Adventure');
  await p.click('dialog [type=submit]');
- await p.selectOption('[data-id=sample-title] [data-field=status]','Playing');
+ await choose(p.locator('[data-id=sample-title]'),'status','Playing');
  const added=await download();
  assert.equal(added.userId,'ebi');
  assert(!added.games);

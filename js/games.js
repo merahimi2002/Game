@@ -246,13 +246,17 @@ function bindPicker(picker,filter){
     trigger.value=option.value;
     trigger.firstElementChild.className=option.value?option.firstElementChild.className:'bi bi-'+trigger.dataset.icon;
     trigger.querySelector('span').textContent=option.value||trigger.id;
-    trigger.setAttribute('aria-label',trigger.id+(option.value?': '+option.value:''));
+    trigger.setAttribute('aria-label',list.getAttribute('aria-label')+(option.value?': '+option.value:''));
     options.forEach(el=>el.setAttribute('aria-selected',String(el===option)));
     closePicker(picker,true);
     filter();
   }
   function open(){
     list.hidden=false;
+    if(trigger.dataset.field){
+      const rect=trigger.getBoundingClientRect();
+      list.classList.toggle('above',innerHeight-rect.bottom<list.offsetHeight+62 && rect.top>innerHeight-rect.bottom);
+    }
     trigger.setAttribute('aria-expanded','true');
     list.querySelector('[aria-selected=true]').focus({preventScroll:true});
   }
@@ -270,7 +274,7 @@ function bindPicker(picker,filter){
   };
 }
 function resetFilters(){
-  document.querySelectorAll('.picker').forEach(el=>{
+  document.querySelectorAll('.filters .picker').forEach(el=>{
     const trigger=el.firstElementChild;
     trigger.value='';
     trigger.firstElementChild.className='bi bi-'+trigger.dataset.icon;

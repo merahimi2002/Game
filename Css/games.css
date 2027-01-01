@@ -248,7 +248,7 @@ progress::-webkit-progress-value{background:var(--blend)}
 }
 .search input:focus{outline:0}
 .picker>button:hover,.search:hover{background:var(--surface);border-color:color-mix(in srgb,var(--second) 44%,transparent)}
-.picker>button[aria-expanded=true],.search:focus-within,.picker:has([aria-selected=true]:not([value=""]))>button{
+.picker>button[aria-expanded=true],.search:focus-within,.filters .picker:has([aria-selected=true]:not([value=""]))>button{
   background:var(--glow);border-color:var(--second);box-shadow:0 0 0 3px var(--glow)
 }
 .picker>button .bi-chevron-down{transition:transform .25s;margin-left:auto}

@@ -18,6 +18,23 @@ window.addEventListener('beforeunload',event=>{
   }
 });
 
+const pageSize=10;
+function rowPicker(id,name,values,current,disabled=false){
+  const field=name.toLowerCase();
+  const listId=`choices-${field}-${id}`;
+  const symbol=v=>icon(optionIcon(name,v,values.indexOf(v)+1));
+  return `<div class="editor-field"><span>${name}</span><div class="picker">
+    <button type="button" data-field="${field}" value="${esc(current)}" aria-label="${name}: ${esc(current)}"
+      aria-expanded="false" aria-haspopup="listbox" aria-controls="${listId}" ${disabled?'disabled':''}>
+      ${symbol(current)}<span>${esc(current)}</span>${icon('chevron-down')}
+    </button>
+    <div role="listbox" id="${listId}" aria-label="${name}" hidden>
+      ${values.map(v=>`<button role="option" tabindex="-1" aria-selected="${v===current}" value="${esc(v)}">
+        ${symbol(v)}${esc(v)}${icon('check2')}</button>`).join('')}
+    </div>
+  </div></div>`;
+}
+
 function renderEditor(){
   if(!drafts.has(user.id)){
     drafts.set(user.id,structuredClone(db));
@@ -41,6 +58,8 @@ function renderEditor(){
       <div id="entries"></div>
       <p id="no-match" hidden>No matches. <button type="button">Clear search & filters</button></p>
     </div>
+    <div class="editor-pages" role="navigation" aria-label="Game pages"></div>
+    <dialog id="calendar" aria-labelledby="calendar-title"></dialog>
     <div class="export-bar"><span role="status" id="notice"></span><span>Profile file · db/users/${user.id}.json</span></div>
     ${newGameDialog()}`;
   const entries=$('#entries');
@@ -51,34 +70,59 @@ function renderEditor(){
     notice.textContent=message+(changes.length?'Pending exports: '+names:'No pending changes');
     $('#export').classList.toggle('pending',changes.includes(user.id));
   }
+  let currentPage=1;
+  const pager=$('.editor-pages');
   function filter(){
+    currentPage=1;
+    drawPage();
+  }
+  function drawPage(){
     const query=$('input[type=search]').value.trim().toLowerCase();
     const status=$('#Status').value,platform=$('#Platform').value,rating=$('#Rating').value;
-    let count=0;
-    for(const node of entries.children){
-      const row=records.get(node.dataset.id);
-      node.hidden=!node.dataset.title.includes(query)||Boolean(status&&(row?.status||'Unassigned')!==status)
-        ||Boolean(platform&&node.querySelector('[data-field=platform]').value!==platform)
-        ||Boolean(rating&&row?.rating!==rating);
-      if(!node.hidden)count++;
-    }
+    const matches=draft.games.filter(game=>{
+      const row=records.get(game.id);
+      return game.title.toLowerCase().includes(query) && (!status||(row?.status||'Unassigned')===status)
+        && (!platform||(row?.platform||game.platforms[0])===platform) && (!rating||row?.rating===rating);
+    });
+    const count=matches.length;
+    const pages=Math.max(1,Math.ceil(count/pageSize));
+    currentPage=Math.min(currentPage,pages);
+    const start=(currentPage-1)*pageSize;
+    entries.innerHTML=matches.slice(start,start+pageSize).map(rowMarkup).join('');
+    entries.querySelectorAll('.picker').forEach(el=>bindPicker(el,()=>editField(el.firstElementChild)));
     $('#visible-count').textContent=count+' / '+draft.games.length;
     $('#no-match').hidden=!!count;
+    pager.hidden=pages===1;
+    const numbers=Array.from({length:pages},(_,i)=>i+1).filter(n=>n===1||n===pages||Math.abs(currentPage-n)<=1);
+    pager.innerHTML=`<span aria-live="polite">${start+1}–${Math.min(start+pageSize,count)} of ${count}</span>
+      <div><button aria-label="Previous page" data-page-number="${currentPage-1}" ${currentPage===1?'disabled':''}>${icon('chevron-left')}</button>
+      ${numbers.map((n,i)=>`${n-numbers[i-1]>1?'<span>…</span>':''}<button data-page-number="${n}" ${n===currentPage?'aria-current="page"':''}>${n}</button>`).join('')}
+      <button aria-label="Next page" data-page-number="${currentPage+1}" ${currentPage===pages?'disabled':''}>${icon('chevron-right')}</button></div>`;
   }
+  pager.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button||button.disabled)return;
+    currentPage=Number(button.dataset.pageNumber);
+    drawPage();
+    $('.editor-toolbar').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+    entries.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  };
   function rowMarkup(game){
     const row=records.get(game.id);
     const platform=row?.platform||game.platforms[0]||draft.platforms[0];
-    const list=(items,value)=>items.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('');
     const disabled=row?'':'disabled';
     return `<div class="editor-row" data-id="${game.id}" data-title="${esc(game.title.toLowerCase())}" role="group" aria-label="${esc(game.title)}">
       <div class="game-cell"><div class="art">${icon('controller')}${image(game.cover)}</div>
         <div><strong>${esc(game.title)}</strong><small>${esc(game.year)} · ${esc(game.id)}</small></div></div>
-      <label><span>Platform</span><select aria-label="Platform" data-field="platform" ${disabled}>${list(draft.platforms,platform)}</select></label>
-      <label><span>Status</span><select aria-label="Status" data-field="status">${list(['Unassigned',...statuses],row?.status||'Unassigned')}</select></label>
+      ${rowPicker(game.id,'Platform',draft.platforms,platform,!row)}
+      ${rowPicker(game.id,'Status',[...statuses,'Unassigned'],row?.status||'Unassigned')}
       <div class="editor-rating"><span>Rating</span><div>
         ${[...ratings].reverse().map(v=>`<button data-rating="${v}" aria-label="${starCounts[v]} stars · ${v}" title="${v} · ${starCounts[v]} stars" aria-pressed="${v===row?.rating}" ${disabled}>${icon(starCounts[v]<=starCounts[row?.rating]?'star-fill':'star')}</button>`).join('')}
         <button data-rating="" title="Clear rating" aria-label="Clear rating" ${disabled}>${icon('x-lg')}</button></div></div>
-      <label class="date-cell"><span>Finished</span><div class="date-control">${icon('calendar3')}<input type="date" dir="ltr" aria-label="Finished" data-field="finishedAt" value="${esc(row?.finishedAt)}" ${row?.status==='Completed'?'':'disabled'}></div></label>
+      <div class="date-cell editor-field"><span>Finished</span>
+        <button type="button" class="date-control" data-field="finishedAt" aria-label="Finished: ${esc(row?.finishedAt||'Select date')}" aria-haspopup="dialog" ${row?.status==='Completed'?'':'disabled'}>
+          ${icon('calendar3')}${esc(row?.finishedAt||'Select date')}
+        </button></div>
       <button data-undo title="Restore original entry" aria-label="Restore original entry">${icon('arrow-counterclockwise')}</button>
     </div>`;
   }
@@ -93,40 +137,31 @@ function renderEditor(){
       else draft.library.push(next);
       records.set(id,next);
     }
-    if(field!=='finishedAt'){
-      const game=draft.games.find(g=>g.id===id);
-      node.innerHTML=makeRow(game).innerHTML;
-      if(field)node.querySelector(field)?.focus({preventScroll:true});
-    }
-    filter();updateNotice();
+    drawPage();updateNotice();
+    entries.querySelector('[data-id="'+id+'"] '+field)?.focus({preventScroll:true});
   }
-  function makeRow(game){
-    const template=document.createElement('template');
-    template.innerHTML=rowMarkup(game);
-    return template.content.firstElementChild;
-  }
-  entries.innerHTML=draft.games.map(rowMarkup).join('');
-  entries.onchange=e=>{
-    const field=e.target.dataset.field;
-    if(!field)return;
-    const node=e.target.closest('[data-id]');
+  function editField(button){
+    const field=button.dataset.field;
+    const node=button.closest('[data-id]');
     const gameId=node.dataset.id;
     const next={userId:user.id,gameId,platform:node.querySelector('[data-field=platform]').value,
-      rating:null,finishedAt:null,...records.get(gameId),[field]:e.target.value||null};
+      rating:null,finishedAt:null,...records.get(gameId),[field]:button.value||null};
     if(field==='status' && next.status!=='Completed')next.finishedAt=null;
     if(field==='status' && next.status==='Not Started')next.rating=null;
-    change(node,next.status==='Unassigned'?null:next,field==='finishedAt'?field:'[data-field='+field+']');
+    change(node,next.status==='Unassigned'?null:next,'[data-field='+field+']');
   };
   entries.onclick=e=>{
     const button=e.target.closest('button');
-    if(!button)return;
+    if(!button||button.closest('.picker'))return;
     const node=button.closest('[data-id]');
     const id=node.dataset.id;
-    if(button.hasAttribute('data-undo'))change(node,structuredClone(library.get(id)),'[data-undo]');
+    if(button.dataset.field==='finishedAt'){
+      openCalendar(records.get(id).finishedAt,value=>change(node,{...records.get(id),finishedAt:value},'[data-field=finishedAt]'));
+    }else if(button.hasAttribute('data-undo'))change(node,structuredClone(library.get(id)),'[data-undo]');
     else change(node,{...records.get(id),rating:button.dataset.rating||null},'[data-rating="'+button.dataset.rating+'"]');
   };
   $('input[type=search]').oninput=filter;
-  main.querySelectorAll('.picker').forEach(el=>bindPicker(el,filter));
+  main.querySelectorAll('.filters .picker').forEach(el=>bindPicker(el,filter));
   $('#no-match button').onclick=()=>{resetFilters();filter()};
   function download(id){
     try{
@@ -145,7 +180,6 @@ function renderEditor(){
   bindNewGame(game=>{
     draft.games.unshift(game);
     draft.customGames.unshift(game);
-    entries.prepend(makeRow(game));
     resetFilters();
     filter();updateNotice();
     entries.firstElementChild.querySelector('[data-field=status]').focus();
@@ -204,4 +238,81 @@ function bindNewGame(onAdd){
     $('#form-message').textContent='Images are optional. Use paths to files in the project.';
     onAdd(game);
   };
+}
+
+// Calendar days are local Gregorian dates, independent of UTC offsets.
+function openCalendar(value,commit){
+  const dialog=$('#calendar');
+  const pad=n=>String(n).padStart(2,'0');
+  const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+  const today=new Date();
+  let cursor=value?new Date(value+'T12:00:00'):today;
+  const monthName=d=>d.toLocaleDateString('en-US',{month:'long'});
+  const min=1000,max=9999;
+  dialog.innerHTML=`<div class="dialog-title"><h2 id="calendar-title">Finish date</h2>
+    <button data-action="close" aria-label="Close calendar">${icon('x-lg')}</button></div>
+    <div class="month-nav">
+      <button data-action="prev" aria-label="Previous month">${icon('chevron-left')}</button>
+      <strong id="month-name" aria-live="polite"></strong>
+      <input type="number" id="year-field" aria-label="Year" min="${min}" max="${max}">
+      <button data-action="next" aria-label="Next month">${icon('chevron-right')}</button>
+    </div>
+    <div class="weekdays">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(day=>`<span>${day}</span>`).join('')}</div>
+    <div class="days"></div>
+    <div class="calendar-actions">
+      <button data-action="clear">${icon('x-lg')} Clear</button>
+      <button data-action="today">${icon('calendar-check')} Today</button>
+    </div>`;
+  const days=dialog.querySelector('.days'),yearField=$('#year-field');
+  function paint(){
+    const y=cursor.getFullYear(),m=cursor.getMonth();
+    $('#month-name').textContent=monthName(cursor);
+    yearField.value=y;
+    dialog.querySelector('[data-action=prev]').disabled=y===min&&m===0;
+    dialog.querySelector('[data-action=next]').disabled=y===max&&m===11;
+    const skip=new Date(y,m,1).getDay();
+    days.innerHTML=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{
+      const date=iso(new Date(y,m,i+1));
+      return `<button type="button" data-date="${date}" aria-label="${date}" aria-pressed="${date===value}"
+        ${date===iso(today)?'aria-current="date"':''} tabindex="${date===iso(cursor)?0:-1}"
+        ${i===0?'style="grid-column:'+(skip+1)+'"':''}>${i+1}</button>`;
+    }).join('');
+  }
+  function jump(next){
+    if(next.getFullYear()<min||next.getFullYear()>max)return;
+    cursor=next;paint();
+    days.querySelector('[tabindex="0"]').focus();
+  }
+  function moveMonth(delta){
+    const y=cursor.getFullYear(),m=cursor.getMonth()+delta;
+    return new Date(y,m,Math.min(cursor.getDate(),new Date(y,m+1,0).getDate()));
+  }
+  yearField.onchange=()=>{
+    const y=yearField.valueAsNumber;
+    if(!Number.isInteger(y)||y<min||y>max){yearField.value=cursor.getFullYear();return}
+    cursor=moveMonth(12*(y-cursor.getFullYear()));paint();
+  };
+  dialog.onkeydown=e=>{
+    if(e.target===yearField&&e.key==='Enter'){e.preventDefault();yearField.blur();jump(cursor);return}
+    if(!e.target.dataset.date)return;
+    const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+    if(delta||e.key==='PageUp'||e.key==='PageDown'){
+      e.preventDefault();
+      jump(delta?new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()+delta):moveMonth(e.key==='PageUp'?-1:1));
+    }
+  };
+  dialog.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    const {action,date}=button.dataset;
+    if(action==='close'){dialog.close();return}
+    if(action==='prev'||action==='next'){
+      cursor=moveMonth(action==='prev'?-1:1);paint();return;
+    }
+    dialog.close();
+    commit(date||(action==='today'?iso(today):null));
+  };
+  paint();
+  dialog.showModal();
+  days.querySelector('[tabindex="0"]').focus();
 }
