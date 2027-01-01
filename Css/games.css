@@ -532,3 +532,24 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 .menu input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .menu input[type=color]::-webkit-color-swatch{border:0;border-radius:12px}
 .menu input[type=color]::-moz-color-swatch{border:0;border-radius:12px}
+
+/* Release guides share the local archive links with the card drawer. */
+.release-guide{padding:clamp(14px,2vw,26px);margin-bottom:22px}
+.release-heading,.release-heading span{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.release-heading{margin-bottom:14px}
+.release-heading span,.release-label{font-size:12px;color:var(--muted)}
+.release-list{list-style:none;padding:0;margin:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))}
+.release-list li{display:grid;min-width:0;border-radius:12px;background:var(--line);border:1px solid transparent}
+.release-list li>a,.release-list li>div,.tile .series .release-list a{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:10px;padding:12px;font-size:14px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.release-list time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.release-list a{font-weight:700}
+.release-list li[aria-current],.release-list li:has(a:hover){border-color:var(--first);background:radial-gradient(ellipse at left,var(--glow),transparent),var(--line)}
+.release-list i,.release-list [aria-current] time{color:color-mix(in srgb,var(--first),var(--text))}
+.tile .series{display:flex;flex-direction:column}
+.tile .series progress{flex:none;margin:0 0 8px;height:4px}
+.tile .release-list{grid-template-columns:minmax(0,1fr);gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:48px}
+.tile .release-list li>div,.tile .series .release-list a{padding:8px;gap:6px;font-size:12px}
+.tile .release-list time,.tile .release-label{color:#ffffffbc}
+.tile .release-label{margin:5px 0 10px}
+.tile .release-list i{color:var(--first)}
+.library-heading{margin:22px 0 12px}

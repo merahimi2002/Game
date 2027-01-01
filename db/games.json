@@ -267,10 +267,84 @@
   ],
   "series": [
     {
+      "name": "God of War",
+      "order": [
+        "gow"
+      ],
+      "releases": [
+        {
+          "year": 2005,
+          "title": "God of War"
+        },
+        {
+          "year": 2007,
+          "title": "God of War II"
+        },
+        {
+          "year": 2008,
+          "title": "God of War: Chains of Olympus"
+        },
+        {
+          "year": 2010,
+          "title": "God of War III"
+        },
+        {
+          "year": 2010,
+          "title": "God of War: Ghost of Sparta"
+        },
+        {
+          "year": 2013,
+          "title": "God of War: Ascension"
+        },
+        {
+          "year": 2022,
+          "title": "God of War Ragnarök"
+        },
+        {
+          "year": 2026,
+          "title": "God of War Sons of Sparta"
+        }
+      ]
+    },
+    {
+      "name": "Elden Ring",
+      "order": [
+        "elden"
+      ],
+      "releases": [
+        {
+          "year": 2025,
+          "title": "Elden Ring Nightreign"
+        }
+      ]
+    },
+    {
+      "name": "Red Dead",
+      "order": [
+        "rdr"
+      ],
+      "releases": [
+        {
+          "year": 2004,
+          "title": "Red Dead Revolver"
+        },
+        {
+          "year": 2010,
+          "title": "Red Dead Redemption"
+        }
+      ]
+    },
+    {
       "name": "Marvel's Spider-Man",
       "order": [
         "spider",
         "miles"
+      ],
+      "releases": [
+        {
+          "year": 2023,
+          "title": "Marvel's Spider-Man 2"
+        }
       ]
     },
     {
@@ -278,6 +352,316 @@
       "order": [
         "re2",
         "re4"
+      ],
+      "releases": [
+        {
+          "year": 1996,
+          "title": "Resident Evil"
+        },
+        {
+          "year": 1998,
+          "title": "Resident Evil 2"
+        },
+        {
+          "year": 1999,
+          "title": "Resident Evil 3: Nemesis"
+        },
+        {
+          "year": 2000,
+          "title": "Resident Evil Code: Veronica"
+        },
+        {
+          "year": 2002,
+          "title": "Resident Evil"
+        },
+        {
+          "year": 2002,
+          "title": "Resident Evil Zero"
+        },
+        {
+          "year": 2005,
+          "title": "Resident Evil 4"
+        },
+        {
+          "year": 2009,
+          "title": "Resident Evil 5"
+        },
+        {
+          "year": 2012,
+          "title": "Resident Evil Revelations"
+        },
+        {
+          "year": 2012,
+          "title": "Resident Evil 6"
+        },
+        {
+          "year": 2015,
+          "title": "Resident Evil Revelations 2"
+        },
+        {
+          "year": 2017,
+          "title": "Resident Evil 7: Biohazard"
+        },
+        {
+          "year": 2020,
+          "title": "Resident Evil 3"
+        },
+        {
+          "year": 2021,
+          "title": "Resident Evil Village"
+        },
+        {
+          "year": 2026,
+          "title": "Resident Evil Requiem"
+        }
+      ]
+    },
+    {
+      "name": "Crash Bandicoot Racing",
+      "order": [
+        "crash"
+      ],
+      "releases": [
+        {
+          "year": 1999,
+          "title": "Crash Team Racing"
+        },
+        {
+          "year": 2003,
+          "title": "Crash Nitro Kart"
+        },
+        {
+          "year": 2005,
+          "title": "Crash Tag Team Racing"
+        }
+      ]
+    },
+    {
+      "name": "Batman: Arkham",
+      "order": [
+        "arkham"
+      ],
+      "releases": [
+        {
+          "year": 2009,
+          "title": "Batman: Arkham Asylum"
+        },
+        {
+          "year": 2011,
+          "title": "Batman: Arkham City"
+        },
+        {
+          "year": 2013,
+          "title": "Batman: Arkham Origins"
+        },
+        {
+          "year": 2013,
+          "title": "Batman: Arkham Origins Blackgate"
+        },
+        {
+          "year": 2015,
+          "title": "Batman: Arkham Knight"
+        },
+        {
+          "year": 2016,
+          "title": "Batman: Return to Arkham – Arkham Asylum"
+        },
+        {
+          "year": 2016,
+          "title": "Batman: Arkham VR"
+        },
+        {
+          "year": 2024,
+          "title": "Batman: Arkham Shadow"
+        }
+      ]
+    },
+    {
+      "name": "Call of Duty: Black Ops",
+      "order": [
+        "blackops"
+      ],
+      "releases": [
+        {
+          "year": 2012,
+          "title": "Call of Duty: Black Ops II"
+        },
+        {
+          "year": 2015,
+          "title": "Call of Duty: Black Ops III"
+        },
+        {
+          "year": 2018,
+          "title": "Call of Duty: Black Ops 4"
+        },
+        {
+          "year": 2020,
+          "title": "Call of Duty: Black Ops Cold War"
+        },
+        {
+          "year": 2024,
+          "title": "Call of Duty: Black Ops 6"
+        },
+        {
+          "year": 2025,
+          "title": "Call of Duty: Black Ops 7"
+        }
+      ]
+    },
+    {
+      "name": "Grand Theft Auto",
+      "order": [
+        "gta"
+      ],
+      "releases": [
+        {
+          "year": 1997,
+          "title": "Grand Theft Auto"
+        },
+        {
+          "year": 1999,
+          "title": "Grand Theft Auto 2"
+        },
+        {
+          "year": 2001,
+          "title": "Grand Theft Auto III"
+        },
+        {
+          "year": 2002,
+          "title": "Grand Theft Auto: Vice City"
+        },
+        {
+          "year": 2004,
+          "title": "Grand Theft Auto: San Andreas"
+        },
+        {
+          "year": 2004,
+          "title": "Grand Theft Auto Advance"
+        },
+        {
+          "year": 2005,
+          "title": "Grand Theft Auto: Liberty City Stories"
+        },
+        {
+          "year": 2006,
+          "title": "Grand Theft Auto: Vice City Stories"
+        },
+        {
+          "year": 2008,
+          "title": "Grand Theft Auto IV"
+        },
+        {
+          "year": 2009,
+          "title": "Grand Theft Auto: Chinatown Wars"
+        },
+        {
+          "year": 2026,
+          "title": "Grand Theft Auto VI"
+        }
+      ]
+    },
+    {
+      "name": "Mortal Kombat",
+      "order": [
+        "mk"
+      ],
+      "releases": [
+        {
+          "year": 1992,
+          "title": "Mortal Kombat"
+        },
+        {
+          "year": 1993,
+          "title": "Mortal Kombat II"
+        },
+        {
+          "year": 1995,
+          "title": "Mortal Kombat 3"
+        },
+        {
+          "year": 1997,
+          "title": "Mortal Kombat 4"
+        },
+        {
+          "year": 2002,
+          "title": "Mortal Kombat: Deadly Alliance"
+        },
+        {
+          "year": 2004,
+          "title": "Mortal Kombat: Deception"
+        },
+        {
+          "year": 2006,
+          "title": "Mortal Kombat: Armageddon"
+        },
+        {
+          "year": 2008,
+          "title": "Mortal Kombat vs. DC Universe"
+        },
+        {
+          "year": 2011,
+          "title": "Mortal Kombat"
+        },
+        {
+          "year": 2015,
+          "title": "Mortal Kombat X"
+        },
+        {
+          "year": 2023,
+          "title": "Mortal Kombat 1"
+        }
+      ]
+    },
+    {
+      "name": "The Last of Us",
+      "order": [
+        "last"
+      ],
+      "releases": [
+        {
+          "year": 2013,
+          "title": "The Last of Us"
+        },
+        {
+          "year": 2020,
+          "title": "The Last of Us Part II"
+        },
+        {
+          "year": 2022,
+          "title": "The Last of Us Part I"
+        },
+        {
+          "year": 2024,
+          "title": "The Last of Us Part II Remastered"
+        }
+      ]
+    },
+    {
+      "name": "Uncharted",
+      "order": [
+        "uncharted"
+      ],
+      "releases": [
+        {
+          "year": 2007,
+          "title": "Uncharted: Drake’s Fortune"
+        },
+        {
+          "year": 2009,
+          "title": "Uncharted 2: Among Thieves"
+        },
+        {
+          "year": 2011,
+          "title": "Uncharted 3: Drake’s Deception"
+        },
+        {
+          "year": 2011,
+          "title": "Uncharted: Golden Abyss"
+        },
+        {
+          "year": 2017,
+          "title": "Uncharted: The Lost Legacy"
+        }
       ]
     }
   ]

@@ -87,20 +87,35 @@ const link = g=>'game.html?id='+g.id+'&user='+user.id;
 const badge = r=>r?`<span class="badge-status s${statuses.indexOf(r.status)}">${r.status}</span>`:'';
 function series(g){
   const s=db.series.find(s=>s.order.includes(g.id));
-  if(!s||s.order.length<2)return '';
+  if(!s)return '';
+  const releases=[...s.order.map(id=>games.get(id)),...(s.releases??[])].sort((a,b)=>a.year-b.year);
+  if(releases.length<2)return '';
+  const timeline=`<ol class="release-list">${releases.map(item=>{
+    const label=`<time>${esc(item.year)}</time><span>${esc(item.title)}</span>`;
+    const current=item.id===g.id;
+    return `<li ${current?'aria-current="true"':''}>${item.id
+      ?`<a href="${link(item)}">${label}${icon(current?'geo-alt-fill':'arrow-up-right')}</a>`
+      :`<div>${label}</div>`}</li>`;
+  }).join('')}</ol>`;
   const n=s.order.filter(id=>library.get(id)?.status==='Completed').length;
   if(page==='index')return `<section class="series" id="series-${g.id}" inert>
-    <div class="series-head">${esc(s.name)} <span>${n}/${s.order.length}</span></div>
-    <progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress>
-    ${s.order.map(id=>`<a href="${link(games.get(id))}">${esc(games.get(id).title)} ${badge(library.get(id))}</a>`).join('')}
+    <div class="series-head">${esc(s.name)} <span>${releases.length}</span></div>
+    <div class="release-label">${n}/${s.order.length} completed in library</div>
+    <progress aria-label="Library games completed" value="${n}" max="${s.order.length}"></progress>
+    ${timeline}
     </section>`;
   const others=s.order.filter(id=>id!==g.id);
-  if(!others.length)return '';
+
   return `<section class="related reveal" aria-labelledby="related-title">
     <div class="related-head">
-      <h2 id="related-title">More in <span>${esc(s.name)}</span></h2>
-      <div class="series-progress"><progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress> ${n} / ${s.order.length} completed</div>
+      <h2 id="related-title">Series · <span>${esc(s.name)}</span></h2>
+      <div class="series-progress"><progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress> ${n} / ${s.order.length} completed in library</div>
     </div>
+    <div class="glass release-guide">
+      <div class="release-heading"><strong>Selected releases</strong><span>${icon('geo-alt-fill')} Current game</span></div>
+      ${timeline}
+    </div>
+    ${others.length?' <h3 class="library-heading">Also in your library</h3>':''}
     <div class="related-grid">${others.map(id=>{
       const game=games.get(id),record=library.get(id);
       return `<a class="glass related-card" href="${link(game)}">
@@ -133,7 +148,13 @@ function toggleSeries(button,open){
   button.setAttribute('aria-expanded',String(open));
   button.title=open?'Hide series':'Show series';
   button.innerHTML=icon(open?'x-lg':'layers-fill');
-  document.getElementById(button.getAttribute('aria-controls')).inert=!open;
+  const section=document.getElementById(button.getAttribute('aria-controls'));
+  section.inert=!open;
+  const panel=section.querySelector('.release-list');
+  if(open){
+    const current=panel.querySelector('[aria-current]');
+    if(current)panel.scrollTop=current.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-panel.clientHeight/2;
+  }
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('.series-toggle');

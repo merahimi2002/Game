@@ -31,6 +31,13 @@ async function test(){
  assert(await p.locator('[data-user=ebi] .bi-check2').count());
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
+ assert.equal(await p.locator('.series-toggle').count(),data.games.length);
+ for(const game of data.games){
+   const panel=p.locator('#series-'+game.id);
+   assert.equal(await panel.locator('[aria-current] span').textContent(),game.title);
+   const years=(await panel.locator('time').allTextContents()).map(Number);
+   assert(years.length>1&&years.every((v,i)=>!i||years[i-1]<=v));
+ }
  assert.equal(await p.locator('.tile').count(),data.games.length);
  for(const [rating,count] of Object.entries({Excellent:5,Good:4,Average:3,Poor:1})){
    const stars=p.locator('.card-stars[aria-label^="'+rating+'"]').first();
@@ -108,7 +115,9 @@ async function test(){
  }
  await p.goto(url+'game.html?id=gow');
  await p.waitForSelector('.about');
- assert.equal(await p.locator('.related').count(),0);
+ assert.equal(await p.locator('.release-list [aria-current] span').textContent(),'God of War');
+ assert((await p.textContent('.release-list')).includes('God of War Ragnarök'));
+ assert.equal(await p.locator('.related-card').count(),0);
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
  assert.equal(await p.locator('.crumbs a').textContent(),' Home');
