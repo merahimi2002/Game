@@ -161,3 +161,14 @@ dialog p{margin:14px 0}
  .editor-actions{gap:6px}
  .editor-actions button{gap:5px;padding:9px}
 }
+#import-dialog{max-width:460px;background:radial-gradient(circle at 90% 0,var(--glow),transparent 76%),var(--surface)}
+#import-name,#import-message{overflow-wrap:anywhere}
+#import-summary:not(:empty){display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:var(--glow);padding:14px;border-radius:14px}
+#import-summary span:last-child{font-size:13px;margin-left:auto}
+#import-dialog .editor-actions{justify-content:flex-end}
+#import-dialog .cta:disabled{opacity:.45;cursor:default}
+#import-dialog:has(.cta:disabled) #import-message{color:var(--error)}
+@media(max-width:470px){
+  .editor-title .editor-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .editor-title .editor-actions button{justify-content:center}
+}

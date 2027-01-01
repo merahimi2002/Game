@@ -469,6 +469,28 @@ const editorPath=new URL('admin.html',location.href).pathname;
 const draftKey=id=>'games:editor:'+editorPath+':'+id;
 const draftTTL=24*60*60*1000;
 let activeDraft=null, expiryTimer;
+function profileDraft(id,file){
+  const original=profileData.get(id);
+  if(!original||file?.userId!==id||!Array.isArray(file.library)||!Array.isArray(file.customGames??[]))
+    throw Error('Choose a profile JSON with a valid userId and library.');
+  const customGames=file.customGames??[];
+  for(const g of customGames){
+    if(!g || typeof g.title!=='string'||!g.title.trim()||!Array.isArray(g.genres)||
+       !g.genres.every(v=>typeof v==='string')||!Array.isArray(g.platforms)||
+       [g.cover,g.background].some(v=>v!=null && v!=='' && !path(v))||
+       [g.developer,g.description].some(v=>v!=null && typeof v!=='string')||
+       (g.year!=null && !Number.isInteger(g.year)))throw Error('Check the custom game details and local image paths.');
+  }
+  const rows=file.library.map((row,index)=>{
+    if(!row||typeof row.gameId!=='string'||(row.userId!==undefined&&row.userId!==id)||
+       (row.finishedAt!=null && typeof row.finishedAt!=='string')||
+       (row.rating!=null && !ratings.includes(row.rating)))throw Error('Check library row '+(index+1)+'.');
+    return {...row,userId:id};
+  });
+  const data={...original,customGames,games:[...customGames,...original.games.slice(original.customGames.length)],library:rows};
+  validate(data);
+  return data;
+}
 function readDraft(id){
   try{
     const key=draftKey(id);
@@ -479,13 +501,7 @@ function readDraft(id){
       localStorage.removeItem(key);
       return null;
     }
-    const file=saved.file;
-    if(file.userId!==id||!Array.isArray(file.library)||!Array.isArray(file.customGames??[]))throw Error();
-    const original=profileData.get(id);
-    const customGames=file.customGames??[];
-    const data={...original,customGames,games:[...customGames,...original.games.slice(original.customGames.length)],
-      library:file.library.map(row=>({...row,userId:id}))};
-    validate(data);
+    const data=profileDraft(id,saved.file);
     return {raw,data,expires:saved.expires,base:saved.base};
   }catch{return {invalid:true}}
 }

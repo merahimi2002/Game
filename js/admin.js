@@ -71,6 +71,8 @@ function renderEditor(){
     <div class="editor-title">
       <div><h1>Library editor</h1><p>Drafts stay in this browser for 24 hours after your last edit. Export to keep a copy.</p></div>
       <div class="editor-actions"><button id="reset-draft">${icon('arrow-counterclockwise')} Reset</button><button id="add-game">${icon('plus-lg')} Add game</button>
+        <button id="import">${icon('upload')} Import</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
         <button class="cta" id="export">${icon('download')} Export</button></div>
     </div>
     <div class="bar editor-toolbar">
@@ -86,6 +88,15 @@ function renderEditor(){
       <div class="editor-pages" role="navigation" aria-label="Game pages"></div>
       <div class="size-picker"><span>Rows per page</span>${rowPicker('size','Rows',sizes,pageSize)}</div>
     </div>
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <div class="dialog-title"><h2 id="import-title">Import profile</h2>
+        <button id="cancel-import" aria-label="Cancel import" autofocus>${icon('x-lg')}</button></div>
+      <p id="import-name"></p>
+      <div id="import-summary"></div>
+      <p id="import-message" role="alert"></p>
+      <div class="editor-actions"><button id="choose-file">Choose another file</button>
+        <button id="confirm-import" class="cta" disabled>${icon('eye')} Preview draft</button></div>
+    </dialog>
     <dialog id="reset-confirm" aria-labelledby="reset-title">
       <h2 id="reset-title">Reset ${esc(user.name)}’s draft?</h2>
       <p>Discard edits and new games for this profile and restore the original JSON. Other profiles will stay unchanged.</p>
@@ -97,6 +108,7 @@ function renderEditor(){
   const entries=$('#entries');
   const notice=$('#notice');
   notice.textContent=storageMessage;
+  bindImport();
   const resetDialog=$('#reset-confirm');
   $('#reset-draft').onclick=()=>resetDialog.showModal();
   $('#cancel-reset').onclick=()=>resetDialog.close();
@@ -237,6 +249,66 @@ function renderEditor(){
   filter();
 }
 
+function bindImport(){
+  const input=$('#import-file'),dialog=$('#import-dialog'),confirm=$('#confirm-import');
+  const message=$('#import-message'),summary=$('#import-summary');
+  let selection=null;
+  $('#import').onclick=$('#choose-file').onclick=()=>input.click();
+  $('#cancel-import').onclick=()=>dialog.close();
+  dialog.onclose=()=>{selection=null};
+  input.onchange=async()=>{
+    const file=input.files[0];
+    if(!file)return;
+    input.value='';
+    const task=selection={};
+    confirm.disabled=true;
+    summary.textContent='';
+    $('#import-name').textContent=file.name;
+    message.textContent='Checking file…';
+    if(!dialog.open)dialog.showModal();
+    try{
+      const parsed=JSON.parse(await file.text());
+      if(selection!==task||!dialog.isConnected)return;
+      const id=parsed?.userId;
+      if(!profileData.has(id))throw Error('Unknown profile. Choose a JSON exported from this library.');
+      const data=profileDraft(id,parsed);
+      const target=db.users.find(u=>u.id===id);
+      const previous=readDraft(id);
+      const before=localStorage.getItem(draftKey(id));
+      summary.innerHTML=`${avatar(target)} <strong>${esc(target.name)}</strong><span>${data.library.length} entries · ${data.customGames.length} custom games</span>`;
+      message.textContent=(previous||memoryOnly.has(id)?'This replaces the existing draft for '+target.name+'. ':'')+
+        (user.id!==id?'The editor will switch to '+target.name+'. ':'')+
+        'Preview for 24 hours in this browser. The original JSON stays unchanged.';
+      Object.assign(task,{id,before,data});
+      confirm.disabled=false;
+    }catch(error){
+      if(selection!==task)return;
+      message.textContent=error instanceof SyntaxError?'Invalid JSON. Check the file format.':error.message;
+    }
+  };
+  confirm.onclick=()=>{
+    if(!selection?.data)return;
+    const {id,before,data}=selection;
+    try{
+      const key=draftKey(id);
+      if(localStorage.getItem(key)!==before){
+        confirm.disabled=true;
+        message.textContent='This draft changed in another tab. Choose the file again to review it.';
+        return;
+      }
+      const saved={file:exportData(id,data),base:JSON.stringify(exportData(id,profileData.get(id))),expires:Date.now()+draftTTL};
+      localStorage.setItem(key,JSON.stringify(saved));
+    }catch{
+      message.textContent='Cannot save this draft. Check browser storage and available space.';
+      return;
+    }
+    memoryOnly.delete(id);
+    dialog.close();
+    render(id);
+    $('#import').focus({preventScroll:true});
+  };
+}
+
 function newGameDialog(){
   return `<dialog id="new-game" aria-labelledby="add-title"><form>
     <div class="dialog-title"><h2 id="add-title">Add game</h2><button type="button" aria-label="Close">${icon('x-lg')}</button></div>
@@ -260,7 +332,7 @@ function newGameDialog(){
 function bindNewGame(onAdd){
   const dialog=$('#new-game'),form=dialog.querySelector('form');
   $('#add-game').onclick=()=>dialog.showModal();
-  $('.dialog-title button').onclick=()=>dialog.close();
+  dialog.querySelector('.dialog-title button').onclick=()=>dialog.close();
   const el=name=>form.elements.namedItem(name);
   el('title').oninput=()=>{
     if(!el('id').dataset.manual)el('id').value=el('title').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

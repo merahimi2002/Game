@@ -318,6 +318,38 @@ async function test(){
  for(const tab of [p,home,detail,stats])await tab.waitForSelector('.draft-badge',{state:'hidden'});
  assert.equal(await p.locator('[data-id=sample-title]').count(),0);
  assert.equal(await home.locator('.tile a[href*="id=sample-title"]').count(),0);
+ // Import uses the file's profile, never the filename or currently open user.
+ const importFile=async value=>{
+   const chooser=p.waitForEvent('filechooser');
+   await p.click('#import');
+   await (await chooser).setFiles({name:'example.json',mimeType:'application/json',
+     buffer:Buffer.from(typeof value==='string'?value:JSON.stringify(value))});
+   await p.waitForSelector('#import-dialog[open]');
+   await p.waitForFunction(()=>!document.querySelector('#import-message').textContent.startsWith('Checking file'));
+ };
+ await switchUser('dobby');
+ await importFile(added);
+ assert.equal(await p.textContent('#import-summary strong'),'ebi');
+ await p.click('#cancel-import');
+ assert.equal(await p.locator('.draft-badge:visible').count(),0);
+ await importFile(added);
+ await p.click('#confirm-import');
+ await home.waitForSelector('.tile a[href*="id=sample-title"]');
+ assert.equal(await otherTab.locator('.draft-badge:visible').count(),0);
+ await p.reload();await p.waitForSelector('.draft-badge:visible');
+ assert.deepEqual(await download(),added);
+ for(const invalid of ['{oops', {...added,userId:'missing'}, {...added,library:[...added.library,added.library[0]]}]){
+   await importFile(invalid);
+   assert(await p.isDisabled('#confirm-import'));
+   await p.click('#cancel-import');
+ }
+ await importFile(profile('ebi'));
+ assert((await p.textContent('#import-message')).includes('replaces'));
+ await p.click('#cancel-import');
+ assert.deepEqual(await download(),added);
+ await p.click('#reset-draft');await p.click('#confirm-reset');
+ await home.waitForSelector('.draft-badge',{state:'hidden'});
+ assert.deepEqual(await download(),profile('ebi'));
  for(const tab of [home,detail,stats,otherTab])await tab.close();
  assert.equal(added.userId,'ebi');
  assert(!added.games);
