@@ -36,6 +36,7 @@ async function test(){
    await p.fill('.filters .series-search input',term);
    await p.keyboard.press('Enter');
  };
+ assert.equal(await p.locator('.filters .series-picker + #group-series').count(),1);
  await p.click('#group-series');
  assert.equal(await p.locator('#results .section-name').count(),data.series.length+1);
  assert((await p.locator('#results .section-name').first().textContent()).includes('Batman'));

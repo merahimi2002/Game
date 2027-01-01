@@ -370,12 +370,13 @@ function resetFilters(){
 function libraryFilters(statusOptions){
   return `<div class="filters">
     <label class="search">${icon('search')}<input type="search" aria-label="Search games" placeholder="Search games…"></label>
-    ${select('Status',statusOptions)}${select('Platform',db.platforms)}${select('Rating',ratings)}${seriesPicker('Series')}</div>`;
+    ${select('Status',statusOptions)}${select('Platform',db.platforms)}${select('Rating',ratings)}${seriesPicker('Series')}
+    ${page==='index'?`<button type="button" id="group-series" aria-pressed="false">${icon('sort-down')} Group by series</button>`:''}
+  </div>`;
 }
 function home(){
   main.innerHTML=`<section class="hero" aria-label="Featured games"></section>
-    <section id="collection"><div class="bar"><div class="collection-title"><h2>All games <small id="count"></small></h2>
-      <button type="button" id="group-series" aria-pressed="false">${icon('sort-down')} Group by series</button></div>${libraryFilters(statuses)}</div>
+    <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2>${libraryFilters(statuses)}</div>
     <div id="results"></div></section>`;
   banner();
   function filter(){
