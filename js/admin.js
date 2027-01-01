@@ -136,9 +136,11 @@ function renderEditor(){
   function drawPage(){
     const query=$('input[type=search]').value.trim().toLowerCase();
     const status=$('#Status').value,platform=$('#Platform').value,rating=$('#Rating').value;
+    syncSeriesPicker('Series',draft.series,$('#Series').value,filter);
+    const selectedSeries=$('#Series').value;
     const matches=draft.games.filter(game=>{
       const row=records.get(game.id);
-      return game.title.toLowerCase().includes(query) && (!status||(row?.status||'Unassigned')===status)
+      return matchesSeries(game,selectedSeries)&&game.title.toLowerCase().includes(query) && (!status||(row?.status||'Unassigned')===status)
         && (!platform||selectedPlatforms(game).includes(platform)) && (!rating||row?.rating===rating);
     });
     const count=matches.length;
@@ -291,7 +293,7 @@ function renderEditor(){
     }else change(node,{...records.get(id),rating:button.dataset.rating||null},'[data-rating="'+button.dataset.rating+'"]');
   };
   $('input[type=search]').oninput=filter;
-  main.querySelectorAll('.filters .picker').forEach(el=>bindPicker(el,filter));
+  main.querySelectorAll('.filters .picker:not(.series-picker)').forEach(el=>bindPicker(el,filter));
   $('#no-match button').onclick=()=>{resetFilters();filter()};
   function download(id){
     try{
@@ -409,9 +411,9 @@ function newGameDialog(){
       <label>Unique ID<input name="id" pattern="[a-zA-Z0-9_\\-]+" placeholder="game-id" required></label>
       <label>Developer<input name="developer"></label>
       <label>Release year<input name="year" placeholder="Select year" readonly aria-haspopup="dialog"></label>
-      <label class="wide">Series
-        <span class="series-select">${icon('layers')}<select name="seriesChoice"></select>${icon('chevron-down')}</span>
-      </label>
+      <div class="wide form-series"><label for="FormSeries">Series</label>
+        <input type="hidden" name="seriesChoice">${seriesPicker('FormSeries')}
+      </div>
       <label class="wide" id="create-series" hidden>New series name<input name="newSeries" maxlength="80" placeholder="Enter a series name"></label>
       <label class="wide">Genres, separated by commas<input name="genres" placeholder="Action, Adventure" required></label>
       <fieldset class="wide platforms"><legend>Platforms</legend>${draft.platforms.map((v,i)=>`<label><input type="checkbox" name="platform" value="${esc(v)}" ${i===0?'checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>
@@ -423,17 +425,25 @@ function newGameDialog(){
 }
 function bindGameForm(selectedPlatforms,onSave){
   const dialog=$('#new-game'),form=dialog.querySelector('form');
-  let editing=null;
+  let editing=null,names=[];
   function open(game=null){
     editing=game;
     form.reset();
     form.oninput();
     $('#add-title').textContent=game?'Edit game':'Add game';
     form.querySelector('[type=submit]').innerHTML=game?icon('check2')+' Save to draft':icon('plus-lg')+' Add to draft';
-    const names=[...new Set([...sharedCatalog.series,...db.series,...draft.series].map(s=>s.name))].sort((a,b)=>a.localeCompare(b));
+    const groups=[...sharedCatalog.series,...db.series,...draft.series];
+    names=groups.map(s=>s.name);
     const select=el('seriesChoice');
-    select.replaceChildren(new Option('No series',''),...names.map(name=>new Option(name,name)),new Option('+ Create new series…','__create__'));
     select.value=names.find(name=>name.toLowerCase()===game?.seriesName?.trim().toLowerCase())??'';
+    syncSeriesPicker('FormSeries',groups,select.value,term=>{
+      select.value=$('#FormSeries').value;
+      if(select.value==='__create__'&&term&&!names.some(name=>name.toLowerCase().includes(term.toLowerCase()))){
+        el('newSeries').value=term.slice(0,80);
+      }
+      form.oninput();
+      select.onchange();
+    });
     $('#create-series').hidden=true;
     el('id').readOnly=!!game;
     delete el('id').dataset.manual;
@@ -498,7 +508,7 @@ function bindGameForm(selectedPlatforms,onSave){
     delete game.newSeries;
     if(seriesChoice==='__create__'){
       const input=el('newSeries');
-      if(!newSeries||newSeries==='__create__'||[...el('seriesChoice').options].some(o=>o.value.toLowerCase()===newSeries.toLowerCase())){
+      if(!newSeries||newSeries==='__create__'||names.some(name=>name.toLowerCase()===newSeries.toLowerCase())){
         input.setAttribute('aria-invalid','true');
         input.focus();
         return fail(newSeries?'Choose the existing series or enter a different name.':'Enter a series name.');

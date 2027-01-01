@@ -256,6 +256,42 @@ function select(name,values){
       </button>`).join('')}
     </div></div>`;
 }
+function seriesPicker(id){
+  return `<div class="picker series-picker">
+    <button type="button" id="${id}" data-icon="layers" aria-expanded="false" aria-haspopup="listbox" aria-controls="${id}-list">
+      ${icon('layers')}<span>Series</span>${icon('chevron-down')}
+    </button>
+    <div class="series-menu" hidden>
+      <div class="series-search">${icon('search')}<input type="text" autocomplete="off" placeholder="Search series…" aria-label="Search series" aria-controls="${id}-list"></div>
+      <div role="listbox" id="${id}-list" aria-label="Series"></div>
+      <small hidden>No matching series</small>
+    </div>
+  </div>`;
+}
+function syncSeriesPicker(id,groups,value='',onChange){
+  const trigger=$('#'+id),picker=trigger.parentElement;
+  const names=[...new Set(groups.map(s=>s.name))].sort((a,b)=>a.localeCompare(b));
+  const editing=id==='FormSeries';
+  const choices=editing?[['','No series','dash-circle'],['__create__','Create new series…','plus-circle']]
+    :[['','All series','collection'],['-','No series','dash-circle']];
+  for(const name of names)choices.push([editing?name:'s:'+name,name,'layers']);
+  const signature=JSON.stringify(names);
+  if(!editing&&picker.dataset.names===signature)return;
+  picker.dataset.names=signature;
+  const active=choices.find(([v])=>v===value)??choices[0];
+  trigger.value=active[0];
+  trigger.querySelector('span').textContent=!editing&&!active[0]?'Series':active[1];
+  trigger.firstElementChild.className='bi bi-'+(!editing&&!active[0]?'layers':active[2]);
+  trigger.setAttribute('aria-label','Series: '+active[1]);
+  picker.querySelector('[role=listbox]').innerHTML=choices.map(([v,label,symbol])=>`<button type="button" role="option" tabindex="-1" aria-selected="${v===active[0]}" value="${esc(v)}" data-label="${esc(label)}">${icon(symbol)}<span>${esc(label)}</span>${icon('check2')}</button>`).join('');
+  closePicker(picker);
+  bindPicker(picker,onChange);
+}
+function matchesSeries(game,selection){
+  if(!selection)return true;
+  const name=game.seriesName?.trim()||'';
+  return selection==='-'?!name:name.toLowerCase()===selection.slice(2).toLowerCase();
+}
 function closePicker(picker,focus=false){
   const trigger=picker.firstElementChild;
   trigger.setAttribute('aria-expanded','false');
@@ -267,15 +303,26 @@ document.addEventListener('click',event=>{
 });
 function bindPicker(picker,filter){
   const [trigger,list]=picker.children;
-  const options=[...list.children];
+  const options=[...list.querySelectorAll('[role=option]')];
+  const search=list.querySelector('input');
+  function narrow(){
+    const term=search.value.trim().toLowerCase();
+    for(const opt of options)opt.hidden=!!term&&!opt.dataset.label.toLowerCase().includes(term);
+    const create=options.find(opt=>opt.value==='__create__');
+    if(create&&!options.some(opt=>!opt.hidden))create.hidden=false;
+    list.querySelector('small').hidden=options.some(opt=>!opt.hidden);
+  }
+  if(search)search.oninput=e=>{e.stopPropagation();narrow()};
   function choose(option){
     trigger.value=option.value;
-    trigger.firstElementChild.className=option.value?option.firstElementChild.className:'bi bi-'+trigger.dataset.icon;
-    trigger.querySelector('span').textContent=option.value||trigger.id;
-    trigger.setAttribute('aria-label',list.getAttribute('aria-label')+(option.value?': '+option.value:''));
+    const label=option.dataset.label??option.value;
+    const showValue=option.value||trigger.id==='FormSeries';
+    trigger.firstElementChild.className=showValue?option.firstElementChild.className:'bi bi-'+trigger.dataset.icon;
+    trigger.querySelector('span').textContent=showValue?label:trigger.id;
+    trigger.setAttribute('aria-label',list.getAttribute('aria-label')+(showValue?': '+label:''));
     options.forEach(el=>el.setAttribute('aria-selected',String(el===option)));
     closePicker(picker,true);
-    filter();
+    filter(search?.value.trim());
   }
   function open(){
     list.hidden=false;
@@ -284,19 +331,29 @@ function bindPicker(picker,filter){
       list.classList.toggle('above',innerHeight-rect.bottom<list.offsetHeight+62 && rect.top>innerHeight-rect.bottom);
     }
     trigger.setAttribute('aria-expanded','true');
-    list.querySelector('[aria-selected=true]').focus({preventScroll:true});
+    if(search){
+      search.value='';
+      narrow();
+      list.querySelector('[role=listbox]').scrollTop=0;
+      search.focus({preventScroll:true});
+    }else list.querySelector('[aria-selected=true]').focus({preventScroll:true});
   }
   trigger.onclick=()=>list.hidden?open():closePicker(picker);
   options.forEach(el=>el.onclick=()=>choose(el));
   picker.onfocusout=e=>{if(!picker.contains(e.relatedTarget))closePicker(picker)};
   picker.onkeydown=e=>{
-    if(e.key==='Escape'){closePicker(picker,true);return}
-    const i=options.indexOf(e.target);
-    const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:options.length-1}[e.key];
+    if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();closePicker(picker,true);return}
+    const visible=options.filter(opt=>!opt.hidden);
+    if(e.target===search){
+      if(e.key==='Enter'){e.preventDefault();if(visible.length)choose(visible[0]);return}
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+    }
+    const i=visible.indexOf(e.target);
+    const next={ArrowDown:i+1,ArrowUp:i<0?visible.length-1:i-1,Home:0,End:visible.length-1}[e.key];
     if(next===undefined)return;
     e.preventDefault();
     if(list.hidden)open();
-    else options[(next+options.length)%options.length].focus();
+    else if(visible.length)visible[(next+visible.length)%visible.length].focus();
   };
 }
 function resetFilters(){
@@ -313,18 +370,21 @@ function resetFilters(){
 function libraryFilters(statusOptions){
   return `<div class="filters">
     <label class="search">${icon('search')}<input type="search" aria-label="Search games" placeholder="Search games…"></label>
-    ${select('Status',statusOptions)}${select('Platform',db.platforms)}${select('Rating',ratings)}</div>`;
+    ${select('Status',statusOptions)}${select('Platform',db.platforms)}${select('Rating',ratings)}${seriesPicker('Series')}</div>`;
 }
 function home(){
   main.innerHTML=`<section class="hero" aria-label="Featured games"></section>
-    <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2>${libraryFilters(statuses)}</div>
+    <section id="collection"><div class="bar"><div class="collection-title"><h2>All games <small id="count"></small></h2>
+      <button type="button" id="group-series" aria-pressed="false">${icon('sort-down')} Group by series</button></div>${libraryFilters(statuses)}</div>
     <div id="results"></div></section>`;
   banner();
   function filter(){
     const query=$('input[type=search]').value.trim().toLowerCase();
+    syncSeriesPicker('Series',db.series,$('#Series').value,filter);
+    const selectedSeries=$('#Series').value;
     const list=db.games.filter(g=>{
       const r=library.get(g.id);
-      return [g.title,g.developer,...g.genres].join(' ').toLowerCase().includes(query)
+      return matchesSeries(g,selectedSeries)&&[g.title,g.developer,...g.genres].join(' ').toLowerCase().includes(query)
         && (!$('#Status').value||r?.status===$('#Status').value)
         && (!$('#Platform').value||(r?platformsFor(r):g.platforms).includes($('#Platform').value))
         && (!$('#Rating').value||r?.rating===$('#Rating').value);
@@ -341,6 +401,15 @@ function home(){
       };
       return;
     }
+    if($('#group-series').getAttribute('aria-pressed')==='true'||selectedSeries){
+      const groups=[...db.series].sort((a,b)=>a.name.localeCompare(b.name));
+      const filtered=new Map(list.map(g=>[g.id,g]));
+      const standalone=list.filter(g=>!g.seriesName?.trim()).sort((a,b)=>a.title.localeCompare(b.title));
+      const section=(name,items)=>items.length?`<h3 class="section-name">${icon('layers')} ${esc(name)} <small>${items.length}</small></h3><div class="tiles">${items.map(card).join('')}</div>`:'';
+      $('#results').innerHTML=groups.map(group=>section(group.name,group.order.map(id=>filtered.get(id)).filter(Boolean))).join('')+section('No series',standalone);
+      watch();
+      return;
+    }
     if(query){
       $('#results').innerHTML=`<div class="tiles">${list.map(card).join('')}</div>`;
       watch();
@@ -352,7 +421,12 @@ function home(){
     }).join('');
     watch();
   }
-  document.querySelectorAll('.picker').forEach(el=>bindPicker(el,filter));
+  $('#group-series').onclick=e=>{
+    const button=e.currentTarget;
+    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+    filter();
+  };
+  document.querySelectorAll('.filters .picker:not(.series-picker)').forEach(el=>bindPicker(el,filter));
   $('.bar').oninput=filter;
   filter();
 }

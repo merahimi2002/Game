@@ -31,6 +31,18 @@ async function test(){
  assert(await p.locator('[data-user=ebi] .bi-check2').count());
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
+ const filterSeries=async term=>{
+   await p.click('#Series');
+   await p.fill('.filters .series-search input',term);
+   await p.keyboard.press('Enter');
+ };
+ await p.click('#group-series');
+ assert.equal(await p.locator('#results .section-name').count(),data.series.length+1);
+ assert((await p.locator('#results .section-name').first().textContent()).includes('Batman'));
+ await p.click('#group-series');
+ await filterSeries('devil');
+ assert.deepEqual(await p.locator('.tile h3').allTextContents(),data.games.filter(g=>g.id.startsWith('dmc')).map(g=>g.title));
+ await filterSeries('All series');
  const grouped=data.series.flatMap(s=>s.order);
  assert.equal(await p.locator('.series-toggle').count(),grouped.length);
  assert.equal(await p.locator('.labels .s4').count(),21);
@@ -99,6 +111,11 @@ async function test(){
  await p.waitForTimeout(450);
  if(process.env.PREVIEW)await p.screenshot({path:'mobile-check.png'});
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+ await p.keyboard.press('Escape');
+ await p.click('#Series');
+ await p.fill('.filters .series-search input','missing series');
+ assert(await p.locator('.series-menu small:visible').count());
+ assert(await p.locator('.series-menu:visible').evaluate(el=>el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth));
  await p.keyboard.press('Escape');
  await p.setViewportSize({width:1380,height:920});
  await p.fill('[type=search]','resident evil');assert.equal(await p.locator('.tile').count(),7);
@@ -203,6 +220,9 @@ async function test(){
    assert(file.suggestedFilename().startsWith(id+'-export-'));
    return JSON.parse(fs.readFileSync(await file.path()));
  };
+ await filterSeries('devil');
+ assert.equal(await p.locator('#entries .editor-row').count(),3);
+ await filterSeries('All series');
  assert.deepEqual(await download(),profile('ebi'));
  await switchUser('gust');
  assert.deepEqual(await download('gust'),profile('gust'));
@@ -345,7 +365,9 @@ async function test(){
  assert.equal(await p.inputValue('#new-game [name=title]'),'God of War');
  const seriesField='#new-game [name=seriesChoice]';
  assert.equal(await p.inputValue(seriesField),'God of War');
- await p.selectOption(seriesField,'Devil May Cry');
+ await p.click('#FormSeries');
+ await p.fill('#new-game .series-search input','devil');
+ await p.keyboard.press('Enter');
  await p.click('#new-game [type=submit]');
  assert(await undo.isEnabled());
  await detail.waitForSelector('.related-head:has-text("Devil May Cry")');
@@ -370,8 +392,10 @@ async function test(){
  await p.fill('[name=description]','Example');
  await p.click('[name=year]');
  await p.click('.year-grid [aria-pressed=true]');
- await p.selectOption(seriesField,'__create__');
- await p.fill('[name=newSeries]','Example series');
+ await p.click('#FormSeries');
+ await p.fill('#new-game .series-search input','Example series');
+ await p.click('#FormSeries-list [value=__create__]');
+ assert.equal(await p.inputValue('[name=newSeries]'),'Example series');
  await p.fill('input[name=title]','Sample title');
  await p.fill('input[name=genres]','Action, Adventure');
  await p.click('dialog [type=submit]');

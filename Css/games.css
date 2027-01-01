@@ -254,7 +254,7 @@ progress::-webkit-progress-value{background:var(--blend)}
 }
 .picker>button .bi-chevron-down{transition:transform .25s;margin-left:auto}
 .picker>button[aria-expanded=true] .bi-chevron-down{transform:rotate(180deg)}
-.picker [role=listbox]{
+.picker>[role=listbox],.series-menu{
   position:absolute;top:calc(100% + 8px);right:0;min-width:188px;padding:6px;
   border:1px solid var(--line);border-radius:17px;box-shadow:0 16px 50px #0004;
   background:radial-gradient(circle at top right,var(--glow),transparent 85%),color-mix(in srgb,var(--surface) 94%,transparent);
@@ -556,3 +556,37 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 .tile .release-label{margin:5px 0 10px}
 .tile .release-list i{color:var(--first)}
 .library-heading{margin:22px 0 12px}
+
+.collection-title,#group-series,.series-search{display:flex;align-items:center;gap:10px}
+.collection-title{margin-right:auto;flex-wrap:wrap}
+.collection-title h2{width:auto}
+#group-series{font-size:13px;font-weight:600;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--glow)}
+#group-series:hover{border-color:var(--second)}
+#group-series[aria-pressed=true]{background:var(--blend);color:var(--ink)}
+.series-menu{width:min(305px,88vw);z-index:6}
+.series-menu [role=listbox]{max-height:min(245px,32vh);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.series-search{padding:0 10px;margin-bottom:5px;border-bottom:1px solid var(--line);color:var(--second)}
+.series-search input{min-width:0;width:100%;height:42px;font-size:14px;outline:none;background:transparent;color:var(--text)}
+.series-menu small{padding:14px;color:var(--muted)}
+.series-menu small:not([hidden]){display:block}
+.series-menu button[hidden]{display:none}
+.series-menu button span{overflow-wrap:anywhere;text-align:left}
+.series-picker>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filters .series-picker>button{max-width:206px}
+.filters{flex-wrap:wrap;max-width:100%}
+.filters .search,.filters .search input{min-width:0}
+.section-name{overflow-wrap:anywhere}
+@media(max-width:900px){
+  .filters .search{flex:1 1 100%}
+  .filters .picker{min-width:0;flex:1}
+  .filters .picker>button{width:100%;max-width:none}
+  .filters .picker>button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+@media(max-width:680px){
+  .filters .picker{flex:1 1 45%}
+  .filters .picker>button i:first-child{display:inline}
+  .filters .picker:has(#Platform)>[role=listbox]{left:auto;right:0;transform:none}
+  .filters .picker:has(#Rating)>[role=listbox]{left:0;right:auto}
+  .collection-title{width:100%}
+  #group-series{font-size:12px;padding:8px;gap:5px}
+}
