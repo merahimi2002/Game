@@ -320,29 +320,86 @@ function details(){
     <dl>${Object.entries({Platforms:g.platforms.join(' / '),Profile:user.name,Status:r?.status||'Unassigned','Played on':r?.platform,Rating:r?.rating,Finished:r?.finishedAt}).filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     ${series(g)}</div></section>`;
 }
+function completionTrend(years,cumulative){
+  const keys=[...years.keys()].sort();
+  if(!keys.length)return '<p class="chart-empty">No completion dates yet.</p>';
+  let total=0;
+  const points=keys.map(year=>{
+    const n=years.get(year);
+    total+=n;
+    return {year,value:cumulative?total:n};
+  });
+  const peak=Math.max(...points.map(p=>p.value));
+  const step=Math.max(1,Math.ceil(peak/4)), ceiling=step*Math.min(4,Math.ceil(peak/step));
+  const y=n=>166-132*n/ceiling;
+  const x=i=>points.length===1?310:52+i*520/(points.length-1);
+  const line=points.map(({value},i)=>x(i)+','+y(value)).join(' ');
+  return `<div class="plot"><svg style="min-width:${Math.max(280,keys.length*48)}px" viewBox="0 0 610 206" role="img" aria-label="${cumulative?'Cumulative':'Annual'} completions: ${points.map(p=>p.year+' — '+p.value).join(', ')}">
+    <defs>
+      <linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--second)" stop-opacity=".38"/><stop offset="1" stop-color="var(--second)" stop-opacity=".02"/></linearGradient>
+      <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="50" x2="570"><stop stop-color="var(--first)"/><stop offset="1" stop-color="var(--second)"/></linearGradient>
+    </defs>
+    ${Array.from({length:ceiling/step+1},(_,i)=>`<path d="M34 ${y(i*step)}H596" stroke="var(--line)" stroke-dasharray="4 5"/><text x="13" y="${y(i*step)+5}">${i*step}</text>`).join('')}
+    <polygon points="${x(0)},166 ${line} ${x(keys.length-1)},166" fill="url(#area)"/>
+    <polyline points="${line}" stroke="url(#line)" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+    ${points.map(({year,value},i)=>`<g><circle cx="${x(i)}" cy="${y(value)}" r="5" stroke="var(--second)" stroke-width="3" fill="var(--surface)"/>
+      <text class="point" x="${x(i)}" y="${y(value)-14}">${value}</text><text x="${x(i)}" y="196">${year}</text></g>`).join('')}
+  </svg></div>`;
+}
 function stats(){
   const rows=[...library.values()];
   const counts=values=>values.reduce((m,v)=>m.set(v,(m.get(v)||0)+1),new Map());
-  const getStatus=s=>rows.filter(r=>r.status===s).length;
-  const groups=statuses.map(getStatus);
-  function chart(title,map,keys=[...map.keys()]){
-    const max=Math.max(1,...map.values());
-    return `<article class="panel reveal"><h3>${title}</h3>${keys.map(k=>{
-      const n=map.get(k)||0;
-      return `<div class="line"><span>${esc(k)}</span><meter min="0" max="${max}" value="${n}"></meter><b>${n}</b></div>`;
-    }).join('')||'<p>No data yet</p>'}</article>`;
-  }
+  const groups=statuses.map(status=>rows.filter(r=>r.status===status).length);
   const years=counts(rows.filter(r=>r.status==='Completed'&&r.finishedAt).map(r=>r.finishedAt.slice(0,4)));
   const genres=counts(rows.flatMap(r=>games.get(r.gameId).genres));
-  const percent=Math.round(100*groups[1]/(rows.length||1));
-  main.innerHTML=`<div class="eyebrow">${esc(user.name)} / Dashboard</div><h1>Gaming stats</h1>
-  <section class="numbers">${['Total games',...statuses].map((s,i)=>`<article class="panel">${icon(['collection','play-circle','check-circle','clock','pause-circle'][i])} ${s}<strong>${i?groups[i-1]:rows.length}</strong></article>`).join('')}</section>
-  ${rows.length?'':'<p class="empty">No games assigned to this profile yet. Stats appear when you add entries to the library in db/games.json.</p>'}
-  <section class="charts"><article class="panel"><h3>Completion rate</h3><div class="ring" style="--pct:${percent}%"><strong>${percent}%</strong></div></article>
-  ${chart('Platforms',counts(rows.map(r=>r.platform)),db.platforms)}
-  ${chart('Genres',genres,[...genres.keys()].sort((a,b)=>genres.get(b)-genres.get(a)))}
-  ${chart('Ratings',counts(rows.map(r=>r.rating).filter(Boolean)),ratings)}
-  ${chart('Completed by year',years,[...years.keys()].sort())}</section>`;
+  const platforms=counts(rows.map(r=>r.platform));
+  const rated=rows.filter(r=>r.rating);
+  const scores=counts(rated.map(r=>r.rating));
+  const share=n=>100*n/(rows.length||1);
+  const percent=Math.round(share(groups[1]));
+  const hue=i=>`var(--chart-${i%4})`;
+  let offset=0;
+  const arcs=groups.map((n,i)=>{
+    const start=offset;
+    offset+=share(n);
+    return n?`<circle cx="60" cy="60" r="51" pathLength="100" stroke="${hue(i)}" stroke-dasharray="${share(n)} 100" stroke-dashoffset="-${start}"/>`:'';
+  }).join('');
+  const legend=(keys,values)=>keys.map((key,i)=>`<div class="legend-item"><i style="background:${hue(i)}"></i>${esc(key)}<b>${values[i]}</b></div>`).join('');
+  main.innerHTML=`<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${icon('house-door')} Home</a>${icon('chevron-right')}<span aria-current="page">Stats</span></nav>
+    <div class="stats-title"><h1>Gaming stats</h1><span>${avatar(user)} ${esc(user.name)}</span></div>
+    <section class="numbers" aria-label="Library totals">${['Total games',...statuses].map((s,i)=>`<article class="panel">
+      ${icon(['collection','play-circle','check-circle','clock','pause-circle'][i])}<span>${s}</span><strong>${i?groups[i-1]:rows.length}</strong></article>`).join('')}</section>
+    ${rows.length?'':'<p class="empty">No games assigned to this profile yet.</p>'}
+    <section class="charts" aria-label="Charts">
+      <div class="chart-column">
+        <article class="panel reveal trend"><div class="chart-head"><h2>Completed games</h2>
+          <div class="period"><button aria-pressed="true">Cumulative</button><button aria-pressed="false">Yearly</button></div></div>
+          <div id="timeline" aria-live="polite">${completionTrend(years,true)}</div>
+        </article>
+        <article class="panel reveal"><div class="chart-head"><h2>Genres</h2><small>${genres.size} genres</small></div>
+          <div class="genre-list">${[...genres].sort((a,b)=>b[1]-a[1]).map(([key,n])=>`<div>
+          <div class="chart-row">${esc(key)}<b>${n}</b></div><div class="track"><i style="width:${share(n)}%"></i></div></div>`).join('')||'<p>No genres yet.</p>'}</div>
+        </article>
+      </div>
+      <div class="chart-column">
+        <article class="panel reveal"><h2>Game status</h2><div class="distribution">
+          <div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" stroke="var(--line)"/>${arcs}</svg>
+          <div><strong>${percent}%</strong> Completed</div></div>
+          <div class="legend">${legend(statuses,groups)}</div></div>
+        </article>
+        <article class="panel reveal"><h2>Platforms</h2><div class="segments" aria-hidden="true">${db.platforms.map((p,i)=>`<i style="width:${share(platforms.get(p)||0)}%;background:${hue(i)}"></i>`).join('')}</div>
+          <div class="platform-key">${legend(db.platforms,db.platforms.map(p=>platforms.get(p)||0))}</div>
+        </article>
+        <article class="panel reveal"><div class="chart-head"><h2>Ratings</h2><small>${rated.length} rated</small></div>
+          <div class="score-list">${ratings.map(key=>`<div>${cardStars(key)}<div class="track"><i style="width:${100*(scores.get(key)||0)/(rated.length||1)}%"></i></div><b>${scores.get(key)||0}</b></div>`).join('')}</div>
+        </article>
+      </div>
+    </section>`;
+  const buttons=main.querySelectorAll('.period button');
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    $('#timeline').innerHTML=completionTrend(years,i===0);
+  });
   watch();
 }
 function render(id){

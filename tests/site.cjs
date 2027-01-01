@@ -85,6 +85,15 @@ async function test(){
  await p.locator('.series a').first().click();await p.waitForSelector('.about');
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
+ assert.equal(await p.locator('.crumbs a').textContent(),' Home');
+ const finished=data.library.filter(r=>r.userId==='ebi'&&r.status==='Completed'&&r.finishedAt);
+ const points=()=>p.locator('.plot .point').allTextContents();
+ assert.equal(Number((await points()).at(-1)),finished.length);
+ await p.click('.period button:last-child');
+ assert.equal((await points()).reduce((n,v)=>n+Number(v),0),finished.length);
+ await p.click('.period button:first-child');
+ await p.waitForTimeout(550);
+ if(process.env.STATS_PREVIEW)await p.screenshot({path:'stats-check.png',fullPage:true});
  await p.click(libraryLink);
  await p.waitForSelector('#collection');
  await p.waitForFunction(()=>scrollY>0 && scrollY<290);
