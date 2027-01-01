@@ -58,7 +58,8 @@ function header(){
     <button id="mode" aria-label="Switch theme">${icon(theme.mode==='dark'?'sun':'moon-stars')}</button>
     <details><summary aria-label="Color settings">${icon('palette')}</summary>
     <section class="menu"><strong>Theme colors</strong><div class="swatches">${palettes.map(([a,b],i)=>`<button data-palette="${i}" aria-label="Palette ${i+1}" style="background:linear-gradient(120deg,${a},${b})"></button>`).join('')}</div>
-    ${theme.colors.map((c,i)=>`<label>${i?'Secondary':'Primary'} <input type="color" value="${c}"></label>`).join('')}</section></details>
+    ${theme.colors.map((c,i)=>`<label>${i?'Secondary':'Primary'} <input type="color" value="${c}"></label>`).join('')}
+    <button class="reset" data-palette="0">${icon('arrow-counterclockwise')} Reset colors</button></section></details>
     <details><summary>${avatar(user)} <span>${esc(user.name)}</span> ${icon('chevron-down')}</summary>
     <section class="menu"><strong>Profiles</strong>${db.users.map(u=>`<button data-user="${u.id}">${avatar(u)} ${esc(u.name)} ${user===u?icon('check2'):''}</button>`).join('')}</section></details></div></nav>`;
   $('#mode').onclick=()=>{theme.mode=theme.mode==='dark'?'light':'dark';applyTheme();header();$('#mode').focus()};
@@ -80,6 +81,11 @@ function series(g){
   const s=db.series.find(s=>s.order.includes(g.id));
   if(!s)return '';
   const n=s.order.filter(id=>library.get(id)?.status==='Completed').length;
+  if(page==='index')return `<section class="series" id="series-${g.id}" inert>
+    <div class="series-head">${esc(s.name)} <span>${n}/${s.order.length}</span></div>
+    <progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress>
+    ${s.order.map(id=>`<a href="${link(games.get(id))}">${esc(games.get(id).title)} ${badge(library.get(id))}</a>`).join('')}
+    </section>`;
   return `<details class="series" ${page==='game'?'open':''}>
     <summary>Show Series ${icon('chevron-down')}<span>${n} / ${s.order.length}</span></summary>
     <strong>${esc(s.name)}</strong>
@@ -87,13 +93,33 @@ function series(g){
     </details><progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress>`;
 }
 function card(g){
-  const r=library.get(g.id);
+  const r=library.get(g.id), panel=series(g);
   return `<article class="tile reveal">
     <a class="art" href="${link(g)}" aria-label="${esc(g.title)}"><span>${esc(g.title)}</span>${image(g.cover)}
     <div class="labels"><small>${esc(r?.platform||g.platforms[0])}</small>${badge(r)}</div></a>
-    <div class="info"><h3><a href="${link(g)}">${esc(g.title)}</a></h3>
-    <div class="meta">${esc(g.genres[0])} · ${esc(g.year)}${r?.rating?' &nbsp; '+icon('star-fill')+' '+r.rating:''}</div>${series(g)}</div></article>`;
+    <div class="info"><div class="caption">
+    <h3><a href="${link(g)}">${esc(g.title)}</a></h3>
+    ${panel?`<button class="series-toggle" aria-expanded="false" aria-controls="series-${g.id}" aria-label="Toggle series for ${esc(g.title)}" title="Show series">${icon('layers-fill')}</button>`:''}
+    <div class="meta">${esc(g.genres[0])} · ${esc(g.year)} ${r?.rating?`<span>${icon('star-fill')} ${r.rating}</span>`:''}</div>
+    </div>${panel}</div></article>`;
 }
+function toggleSeries(button,open){
+  button.setAttribute('aria-expanded',String(open));
+  button.title=open?'Hide series':'Show series';
+  button.innerHTML=icon(open?'x-lg':'layers-fill');
+  document.getElementById(button.getAttribute('aria-controls')).inert=!open;
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('.series-toggle');
+  document.querySelectorAll('.series-toggle[aria-expanded=true]').forEach(other=>{
+    if(!other.closest('.tile').contains(e.target))toggleSeries(other,false);
+  });
+  if(button)toggleSeries(button,button.getAttribute('aria-expanded')!=='true');
+});
+document.addEventListener('keydown',e=>{
+  const button=$('.series-toggle[aria-expanded=true]');
+  if(e.key==='Escape' && button){toggleSeries(button,false);button.focus()}
+});
 function watch(){
   observer?.disconnect();
   if(reduced.matches)return;
@@ -105,44 +131,67 @@ function watch(){
   });
 }
 function banner(){
-  clearInterval(slideTimer);
+  slideTimer?.cancel();
   const current=db.games.filter(g=>library.get(g.id)?.status==='Playing');
   const multi=current.length>1;
   let i=0, paused=reduced.matches;
   const hero=$('.hero');
+  hero.onmouseenter=hero.onmouseleave=hero.onfocusin=hero.onfocusout=null;
   hero.innerHTML=`<div id="slide"></div>${multi?`<div class="controls">
-  <button aria-label="Previous slide">${icon('chevron-left')}</button><button id="pause"></button>
+  <button aria-label="Previous slide">${icon('chevron-left')}</button><button id="pause"><svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" pathLength="100"/></svg><span></span></button>
   <button aria-label="Next slide">${icon('chevron-right')}</button></div>`:''}`;
   function show(step=0){
     i=(i+step+current.length)%(current.length||1);
     const g=current[i];
-    $('#slide').innerHTML=`${image(g?g.background:games.get('gow')?.background,'scene',false)}
+    const slide=$('#slide'), previous=slide.querySelector('.scene');
+    slide.style.setProperty('--enter',step<0?'-22px':'22px');
+    slide.innerHTML=`${image(g?g.background:games.get('gow')?.background,'scene',false)}
       ${g&&!path(g.background)?image(g.cover,'hero-cover',false):''}<div class="copy"><div class="eyebrow"><b></b>${g?'Now playing':'Personal archive'} · ${esc(user.name)}</div>
       <h1>${g?esc(g.title):'Game Library'}</h1>
       <p>${g?esc(g.genres.join('  ·  '))+'  /  '+esc(g.year):db.games.length+' games &nbsp; · &nbsp; '+db.series.length+' series &nbsp; · &nbsp; '+db.platforms.length+' platforms'}</p>
       <a class="cta" href="${g?link(g):'#collection'}">${g?'View details':'Browse games'} ${icon(g?'arrow-up-right':'arrow-down')}</a></div>`;
+    if(previous && !reduced.matches){
+      previous.className='scene outgoing';
+      slide.prepend(previous);
+      setTimeout(()=>previous.remove(),450);
+    }
   }
   show();
   if(!multi){document.onvisibilitychange=null;return}
   const buttons=hero.querySelectorAll('button');
+  // One clock drives both the progress ring and the slide change.
+  const clock=slideTimer=$('#pause circle').animate(
+    [{strokeDashoffset:'100'},{strokeDashoffset:'0'}],{duration:6500,fill:'both'});
+  let hovering=hero.matches(':hover'), focused=false;
   function schedule(){
-    clearInterval(slideTimer);
-    if(!paused && !hero.matches(':hover,:focus-within') && !document.hidden)slideTimer=setInterval(()=>show(1),6500);
-    buttons[1].innerHTML=icon(paused?'play-fill':'pause-fill');
+    const hold=paused || document.hidden || hovering || focused;
+    if(hold)clock.pause();else clock.play();
+    const glyph=paused?'play-fill':'pause-fill';
+    if(!buttons[1].querySelector('.bi-'+glyph))buttons[1].querySelector('span').innerHTML=icon(glyph);
     buttons[1].ariaLabel=paused?'Play slideshow':'Pause slideshow';
   }
-  buttons[0].onclick=()=>show(-1);buttons[2].onclick=()=>show(1);
-  buttons[1].onclick=()=>{paused=!paused;schedule()};
-  for(const event of ['mouseenter','mouseleave','focusin','focusout'])hero.addEventListener(event,()=>queueMicrotask(schedule));
+  function advance(step){show(step);clock.currentTime=0;schedule()}
+  clock.onfinish=()=>advance(1);
+  buttons[0].onclick=()=>advance(-1);
+  buttons[2].onclick=()=>advance(1);
+  buttons[1].onclick=()=>{
+    paused=!paused;
+    if(!paused){hovering=false;focused=false}
+    schedule();
+  };
+  hero.onmouseenter=()=>{hovering=true;schedule()};
+  hero.onmouseleave=()=>{hovering=false;schedule()};
+  hero.onfocusin=e=>{focused=e.target.matches(':focus-visible');schedule()};
+  hero.onfocusout=()=>{focused=false;schedule()};
   document.onvisibilitychange=schedule;
   schedule();
 }
 function home(){
   const select=(name,values)=>`<select aria-label="${name}" id="${name}"><option value="">${name}</option>${values.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`;
   main.innerHTML=`<section class="hero" aria-label="Featured games"></section>
-    <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2>
+    <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2><div class="filters">
     <label class="search">${icon('search')}<input type="search" aria-label="Search games" placeholder="Search games…"></label>
-    ${select('Status',statuses)}${select('Platform',db.platforms)}${select('Rating',ratings)}</div>
+    ${select('Status',statuses)}${select('Platform',db.platforms)}${select('Rating',ratings)}</div></div>
     <div id="results"></div></section>`;
   banner();
   function filter(){
@@ -155,9 +204,14 @@ function home(){
         && (!$('#Rating').value||r?.rating===$('#Rating').value);
     });
     $('#count').textContent=list.length;
+    if(query){
+      $('#results').innerHTML=list.length?`<div class="tiles">${list.map(card).join('')}</div>`:'<p class="empty">No games match these filters.</p>';
+      watch();
+      return;
+    }
     $('#results').innerHTML=[...statuses,undefined].map(status=>{
       const group=list.filter(g=>library.get(g.id)?.status===status);
-      return group.length?`${library.size?`<h3 class="section-name">${status||'Unassigned'} · ${group.length}</h3>`:''}<div class="tiles">${group.map(card).join('')}</div>`:'';
+      return group.length?`${library.size?`<h3 class="section-name"><i class="dot s${statuses.indexOf(status)}"></i>${status||'Unassigned'} <small>${group.length}</small></h3>`:''}<div class="tiles">${group.map(card).join('')}</div>`:'';
     }).join('')||'<p class="empty">No games match these filters.</p>';
     watch();
   }
@@ -204,7 +258,7 @@ function stats(){
   watch();
 }
 function render(id){
-  clearInterval(slideTimer);
+  slideTimer?.cancel();
   user=db.users.find(u=>u.id===id)||db.users[0];
   save('user',user.id);
   if(page==='game'){
@@ -216,6 +270,7 @@ function render(id){
   applyTheme();header();
   document.title=page==='stats'?'Stats · Games':'Games';
   ({index:home,game:details,stats})[page]();
+  if(!reduced.matches)main.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
 }
 window.addEventListener('scroll',()=>{
   if(!reduced.matches)main.style.setProperty('--shift',Math.min(42,scrollY*.12)+'px');
@@ -229,4 +284,3 @@ fetch('db/games.json',{cache:'no-cache'}).then(res=>{
 }).catch(err=>{
   main.innerHTML=`<h1>Library unavailable</h1><p>${location.protocol==='file:'?'Launch Games.cmd to start the local server.':esc(err.message)}</p><a href="">Retry</a>`;
 });
-

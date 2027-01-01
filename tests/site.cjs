@@ -22,8 +22,18 @@ async function test(){
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
  assert.equal(await p.locator('.tile').count(),data.games.length);
+ await p.click('summary[aria-label="Color settings"]');
+ await p.click('[data-palette="1"]');
+ await p.waitForTimeout(450);
+ assert.equal(await p.inputValue('input[type=color]'),'#be9dff');
+ await p.click('.reset');
+ assert.equal(await p.inputValue('input[type=color]'),'#adf474');
+ await p.keyboard.press('Escape');
  await p.fill('[type=search]','resident evil');assert.equal(await p.locator('.tile').count(),2);
- await p.locator('.series summary').first().click();
+ const tile=p.locator('.tile').first(), before=await tile.boundingBox();
+ await p.locator('.series-toggle').first().click();
+ await p.waitForTimeout(450);
+ assert.equal((await tile.boundingBox()).height,before.height);
  await p.locator('.series a').first().click();await p.waitForSelector('.about');
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
@@ -32,6 +42,17 @@ async function test(){
  await p.route('**/db/games.json',r=>r.fulfill({json:data}));
  await p.reload();await p.waitForSelector('.numbers');assert.equal(await p.locator('.numbers strong').first().textContent(),'5');
  await p.goto(url);await p.click('[aria-label="Next slide"]');assert.equal(await p.textContent('h1'),data.games[1].title);
+ await p.click('#pause');
+ await p.mouse.move(2,2);
+ const timer=()=>p.evaluate(()=>document.querySelector('#pause circle').getAnimations()[0].currentTime);
+ await p.waitForTimeout(100);
+ const stopped=await timer();
+ await p.waitForTimeout(250);
+ assert.equal(await timer(),stopped);
+ await p.click('#pause');await p.mouse.move(2,2);await p.waitForTimeout(250);
+ assert((await timer())>stopped);
+ await p.evaluate(()=>{document.querySelector('#pause circle').getAnimations()[0].currentTime=6400});
+ await p.waitForFunction(()=>document.querySelector('h1').textContent==='God of War');
  await p.click('header details:last-child summary');await p.click('[data-user=dobby]');
  assert((await p.textContent('h1')).includes('Crash'));
  await p.setViewportSize({width:375,height:810});
@@ -43,3 +64,6 @@ async function test(){
  }finally{await b.close()}
 }
 server.listen(0,'127.0.0.1',()=>test().finally(()=>server.close()));
+
+
+
