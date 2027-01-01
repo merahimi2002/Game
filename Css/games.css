@@ -611,3 +611,10 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 .group-actions button{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:24px;padding:11px 20px;background:linear-gradient(120deg,var(--glow),var(--line));font-size:14px;font-weight:600}
 .group-actions button:hover,.section-name button:hover .bi-chevron-up{background:var(--blend);color:var(--ink)}
 .group-actions button:focus-visible,.section-name button:focus-visible{outline:2px solid var(--second);outline-offset:4px}
+
+@media(max-width:960px){header nav.wrap{gap:14px}header .brand{margin-right:auto}}
+@media(max-width:760px){header nav>a:not(.brand){font-size:0;gap:0}header nav>a:not(.brand) i{font-size:17px}}
+@media(max-width:530px){header nav.wrap{gap:10px}header .tools{gap:4px}header nav.wrap .brand{font-size:0;gap:0}header .brand i{font-size:24px}.foot-links{flex-wrap:wrap}}
+@media(max-width:380px){header nav.wrap{gap:7px}header nav .tools summary.profile-summary{gap:4px}header .tools .avatar{width:26px;height:26px}}
+
+@media(min-width:361px) and (max-width:530px){header nav.wrap{gap:16px}}

@@ -56,6 +56,7 @@ function header(){
   $('header').innerHTML=`<nav class="wrap" aria-label="Main">
     <a class="brand" href="index.html">${icon('controller')} Games</a>
     <a href="index.html" class="${page==='index'?'active':''}">${icon('grid-fill')} Home</a>
+    <a href="discover.html" aria-label="Discover" class="${page==='discover'?'active':''}">${icon('compass-fill')} Discover</a>
     <a href="stats.html" class="${page==='stats'?'active':''}">${icon('bar-chart-line-fill')} Stats</a>
     <div class="tools">
     <button id="mode" aria-label="Switch theme">${icon(theme.mode==='dark'?'sun':'moon-stars')}</button>
@@ -661,6 +662,7 @@ function stats(){
           <div><strong>${percent}%</strong> Completed</div></div>
           <div class="legend">${legend(statuses,groups)}</div></div>
         </article>
+        ${tasteRadar()}
         <article class="panel reveal"><h2>Platforms</h2><div class="segments" aria-hidden="true">${db.platforms.map((p,i)=>`<i style="width:${100*(platforms.get(p)||0)/(selections.length||1)}%;background:${hue(i)}"></i>`).join('')}</div>
           <div class="platform-key">${legend(db.platforms,db.platforms.map(p=>platforms.get(p)||0))}</div>
         </article>
@@ -677,7 +679,17 @@ function stats(){
   watch();
 }
 const profileData=new Map();
-// All four pages use the existing editor key, scoped to this installation.
+function exportData(id,source){
+  const file={userId:id,library:source.library.map(({userId,...entry})=>entry)};
+  const originals=new Map(sharedCatalog.games.map(g=>[g.id,g]));
+  const edits=source.games.filter(g=>originals.has(g.id))
+    .map(g=>gameChanges(g,originals.get(g.id))).filter(edit=>Object.keys(edit).length>1);
+  if(edits.length)file.editedGames=edits;
+  if(source.customGames.length)file.customGames=source.customGames;
+  if(source.hiddenGames.length)file.hiddenGames=source.hiddenGames;
+  return file;
+}
+// Shared per-profile drafts, scoped to this installation.
 const editorPath=new URL('admin.html',location.href).pathname;
 const draftKey=id=>'games:editor:'+editorPath+':'+id;
 const draftTTL=24*60*60*1000;
@@ -806,7 +818,8 @@ function refreshPreview(){
     const yearly=$('.period button:last-child')?.getAttribute('aria-pressed')==='true';
     stats();
     if(yearly)$('.period button:last-child').click();
-  }else renderEditor();
+  }else if(page==='discover')discover();
+  else renderEditor();
 }
 window.addEventListener('storage',e=>{
   if(user && (e.key===null||e.key===draftKey(user.id)))refreshPreview();
@@ -826,7 +839,7 @@ function render(id){
   applyTheme();header();
   document.title=page==='stats'?'Stats · Games':'Games';
   if(page==='admin')renderEditor();
-  else ({index:home,game:details,stats})[page]();
+  else ({index:home,game:details,stats,discover:()=>discover()})[page]();
   if(!reduced.matches && initialHash!=='#collection')main.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
 }
 // Resolve in-page links after the JSON-backed sections exist.
@@ -868,6 +881,7 @@ async function readJSON(file){
   return response.json();
 }
 async function loadLibrary(){
+  if(page==='discover')recommendations=await readJSON('db/recommendations.json');
   const catalog=await readJSON('db/games.json');
   validate({...catalog,library:[]});
   for(const game of catalog.games)game.seriesName=catalog.series.find(s=>s.order.includes(game.id))?.name??'';

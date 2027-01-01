@@ -5,16 +5,6 @@ let draft;
 const memoryOnly=new Map();
 const sizes=[1,5,10,20,50];
 let pageSize=10;
-function exportData(id,source=draft){
-  const file={userId:id,library:source.library.map(({userId,...entry})=>entry)};
-  const originals=new Map(sharedCatalog.games.map(g=>[g.id,g]));
-  const edits=source.games.filter(g=>originals.has(g.id))
-    .map(g=>gameChanges(g,originals.get(g.id))).filter(edit=>Object.keys(edit).length>1);
-  if(edits.length)file.editedGames=edits;
-  if(source.customGames.length)file.customGames=source.customGames;
-  if(source.hiddenGames.length)file.hiddenGames=source.hiddenGames;
-  return file;
-}
 function clearDraft(id){
   memoryOnly.delete(id);
   localStorage.removeItem(draftKey(id));
@@ -22,7 +12,7 @@ function clearDraft(id){
 function storeDraft(){
   draft.series=visibleSeries(draft.games);
   const id=user.id;
-  const file=exportData(id);
+  const file=exportData(id,draft);
   const base=JSON.stringify(exportData(id,db));
   const saved={file,base,expires:Date.now()+draftTTL};
   try{
@@ -298,7 +288,7 @@ function renderEditor(){
   function download(id){
     try{
       validate(draft);
-      const blob=new Blob([JSON.stringify(exportData(id),null,2)+'\n'],{type:'application/json'});
+      const blob=new Blob([JSON.stringify(exportData(id,draft),null,2)+'\n'],{type:'application/json'});
       const anchor=document.createElement('a');
       anchor.href=URL.createObjectURL(blob);
       anchor.download=id+'-export-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';

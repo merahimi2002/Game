@@ -1,0 +1,2153 @@
+[
+  {
+    "id": "rec-2215430",
+    "title": "Ghost of Tsushima Director’s Cut",
+    "year": 2021,
+    "developer": "Sucker Punch",
+    "genres": [
+      "Action",
+      "Stealth"
+    ],
+    "tags": [
+      "Swordplay",
+      "Historical",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2215430.webp",
+    "description": "Jin Sakai must choose between open duels and stealth as he fights to reclaim Tsushima from invading forces."
+  },
+  {
+    "id": "rec-1151640",
+    "title": "Horizon Zero Dawn",
+    "year": 2017,
+    "developer": "Guerrilla",
+    "genres": [
+      "RPG",
+      "Action"
+    ],
+    "tags": [
+      "Archery",
+      "Sci-Fi",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1151640.webp",
+    "seriesName": "Horizon",
+    "description": "Track mechanical beasts across a reclaimed wilderness and uncover the truth about Aloy’s origins."
+  },
+  {
+    "id": "rec-2420110",
+    "title": "Horizon Forbidden West",
+    "year": 2022,
+    "developer": "Guerrilla",
+    "genres": [
+      "RPG",
+      "Action"
+    ],
+    "tags": [
+      "Archery",
+      "Sci-Fi",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2420110.webp",
+    "seriesName": "Horizon",
+    "description": "Aloy travels west to stop a spreading blight, diving into flooded ruins and hunting new machines."
+  },
+  {
+    "id": "rec-1895880",
+    "title": "Ratchet & Clank: Rift Apart",
+    "year": 2021,
+    "developer": "Insomniac Games",
+    "genres": [
+      "Action",
+      "Platformer"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Gadgets",
+      "Story"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1895880.webp",
+    "description": "Leap between dimensions as Ratchet and Rivet try to repair a fractured universe with an arsenal of unusual weapons."
+  },
+  {
+    "id": "rec-1259420",
+    "title": "Days Gone",
+    "year": 2019,
+    "developer": "Bend Studio",
+    "genres": [
+      "Action",
+      "Survival"
+    ],
+    "tags": [
+      "Zombies",
+      "Open World",
+      "Motorcycles"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1259420.webp",
+    "description": "Ride through Oregon as Deacon St. John and plan routes around vast hordes with limited fuel."
+  },
+  {
+    "id": "rec-1649240",
+    "title": "Returnal",
+    "year": 2021,
+    "developer": "Housemarque",
+    "genres": [
+      "Shooter",
+      "Horror"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Roguelike",
+      "Challenging"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1649240.webp",
+    "description": "A stranded astronaut wakes at the same crash site after every death, facing a planet that changes between attempts."
+  },
+  {
+    "id": "rec-1158310",
+    "title": "Crusader Kings III",
+    "year": 2020,
+    "developer": "Paradox",
+    "genres": [
+      "Strategy"
+    ],
+    "tags": [
+      "Historical",
+      "Politics",
+      "Management"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1158310.webp",
+    "description": "Guide a medieval dynasty through marriages, secret plots and the messy business of succession."
+  },
+  {
+    "id": "rec-2001120",
+    "title": "Split Fiction",
+    "year": 2025,
+    "developer": "Hazelight Studios",
+    "genres": [
+      "Platformer",
+      "Co-op"
+    ],
+    "tags": [
+      "Split Screen",
+      "Story",
+      "Teamwork"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2001120.webp",
+    "description": "Two writers trapped in each other’s stories must combine their abilities across fantasy and science-fiction worlds."
+  },
+  {
+    "id": "rec-1222700",
+    "title": "A Way Out",
+    "year": 2018,
+    "developer": "Hazelight Studios",
+    "genres": [
+      "Action",
+      "Co-op"
+    ],
+    "tags": [
+      "Split Screen",
+      "Story",
+      "Crime"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1222700.webp",
+    "description": "Two prisoners coordinate a daring escape in a story played entirely with a partner."
+  },
+  {
+    "id": "rec-750920",
+    "title": "Shadow of the Tomb Raider",
+    "year": 2018,
+    "developer": "Eidos-Montréal",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Exploration",
+      "Archery",
+      "Stealth"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/750920.webp",
+    "seriesName": "Tomb Raider",
+    "description": "Lara races through the jungles of Peru to stop a catastrophe she helped set in motion."
+  },
+  {
+    "id": "rec-391220",
+    "title": "Rise of the Tomb Raider",
+    "year": 2015,
+    "developer": "Crystal Dynamics",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Exploration",
+      "Archery",
+      "Survival"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/391220.webp",
+    "seriesName": "Tomb Raider",
+    "description": "Explore the frozen tombs of Siberia while following the trail of a lost city."
+  },
+  {
+    "id": "rec-203160",
+    "title": "Tomb Raider",
+    "year": 2013,
+    "developer": "Crystal Dynamics",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Exploration",
+      "Archery",
+      "Survival"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/203160.webp",
+    "seriesName": "Tomb Raider",
+    "description": "A shipwreck leaves a young Lara Croft stranded on an island where rescuing her crew becomes a fight for survival."
+  },
+  {
+    "id": "rec-870780",
+    "title": "Control",
+    "year": 2019,
+    "developer": "Remedy Entertainment",
+    "genres": [
+      "Action",
+      "Shooter"
+    ],
+    "tags": [
+      "Supernatural",
+      "Story",
+      "Powers"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/870780.webp",
+    "description": "Explore a shifting government building and turn everyday objects into weapons with telekinesis."
+  },
+  {
+    "id": "rec-108710",
+    "title": "Alan Wake",
+    "year": 2010,
+    "developer": "Remedy Entertainment",
+    "genres": [
+      "Horror",
+      "Adventure"
+    ],
+    "tags": [
+      "Supernatural",
+      "Story",
+      "Mystery"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/108710.webp",
+    "description": "A novelist searches for his missing wife in a town where pages from an unfamiliar manuscript come true."
+  },
+  {
+    "id": "rec-1180660",
+    "title": "Tell Me Why",
+    "year": 2020,
+    "developer": "Dontnod",
+    "genres": [
+      "Adventure"
+    ],
+    "tags": [
+      "Choices",
+      "Story",
+      "Mystery"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/1180660.webp",
+    "description": "Twins return to their childhood home in Alaska and compare conflicting memories of their family."
+  },
+  {
+    "id": "rec-1182900",
+    "title": "A Plague Tale: Requiem",
+    "year": 2022,
+    "developer": "Asobo Studio",
+    "genres": [
+      "Stealth",
+      "Adventure"
+    ],
+    "tags": [
+      "Historical",
+      "Story",
+      "Survival"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1182900.webp",
+    "seriesName": "A Plague Tale",
+    "description": "Amicia and Hugo head south in search of a cure as waves of rats engulf towns in their path."
+  },
+  {
+    "id": "rec-752590",
+    "title": "A Plague Tale: Innocence",
+    "year": 2019,
+    "developer": "Asobo Studio",
+    "genres": [
+      "Stealth",
+      "Adventure"
+    ],
+    "tags": [
+      "Historical",
+      "Story",
+      "Survival"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/752590.webp",
+    "seriesName": "A Plague Tale",
+    "description": "Guide two siblings through plague-stricken France using slingshots, distractions and pools of light."
+  },
+  {
+    "id": "rec-414340",
+    "title": "Hellblade: Senua’s Sacrifice",
+    "year": 2017,
+    "developer": "Ninja Theory",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Mythology",
+      "Swordplay",
+      "Story"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/414340.webp",
+    "seriesName": "Hellblade",
+    "description": "Follow Senua into the Norse underworld on a journey shaped by grief, voices and visions."
+  },
+  {
+    "id": "rec-2461850",
+    "title": "Senua’s Saga: Hellblade II",
+    "year": 2024,
+    "developer": "Ninja Theory",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Mythology",
+      "Swordplay",
+      "Story"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2461850.webp",
+    "seriesName": "Hellblade",
+    "description": "Senua reaches Iceland and confronts the giants that haunt its coastal settlements."
+  },
+  {
+    "id": "rec-1088850",
+    "title": "Marvel’s Guardians of the Galaxy",
+    "year": 2021,
+    "developer": "Eidos-Montréal",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Superhero",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1088850.webp",
+    "description": "Lead the Guardians as Star-Lord, calling out attacks and mediating arguments aboard the Milano."
+  },
+  {
+    "id": "rec-1172380",
+    "title": "Star Wars Jedi: Fallen Order",
+    "year": 2019,
+    "developer": "Respawn Entertainment",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Swordplay",
+      "Sci-Fi",
+      "Exploration"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1172380.webp",
+    "seriesName": "Star Wars Jedi",
+    "description": "Cal Kestis hides from the Empire until a rescue exposes his connection to the Force."
+  },
+  {
+    "id": "rec-1774580",
+    "title": "Star Wars Jedi: Survivor",
+    "year": 2023,
+    "developer": "Respawn Entertainment",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Swordplay",
+      "Sci-Fi",
+      "Exploration"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1774580.webp",
+    "seriesName": "Star Wars Jedi",
+    "description": "Cal hunts for a refuge beyond the Empire’s reach and learns new ways to wield his lightsaber."
+  },
+  {
+    "id": "rec-241930",
+    "title": "Middle-earth: Shadow of Mordor",
+    "year": 2014,
+    "developer": "Monolith Productions",
+    "genres": [
+      "Action",
+      "Stealth"
+    ],
+    "tags": [
+      "Fantasy",
+      "Swordplay",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/241930.webp",
+    "seriesName": "Middle-earth",
+    "description": "Hunt orc captains as a ranger bound to a wraith, facing enemies who remember previous encounters."
+  },
+  {
+    "id": "rec-356190",
+    "title": "Middle-earth: Shadow of War",
+    "year": 2017,
+    "developer": "Monolith Productions",
+    "genres": [
+      "Action",
+      "Stealth"
+    ],
+    "tags": [
+      "Fantasy",
+      "Swordplay",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/356190.webp",
+    "seriesName": "Middle-earth",
+    "description": "Recruit an army of orcs and lay siege to fortresses across Mordor."
+  },
+  {
+    "id": "rec-235460",
+    "title": "Metal Gear Rising: Revengeance",
+    "year": 2013,
+    "developer": "PlatinumGames",
+    "genres": [
+      "Action",
+      "Hack and Slash"
+    ],
+    "tags": [
+      "Swordplay",
+      "Combos",
+      "Sci-Fi"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/235460.webp",
+    "description": "Cut through armored machines as Raiden and aim precise sword strikes in Blade Mode."
+  },
+  {
+    "id": "rec-1817230",
+    "title": "Hi-Fi Rush",
+    "year": 2023,
+    "developer": "Tango Gameworks",
+    "genres": [
+      "Action",
+      "Hack and Slash"
+    ],
+    "tags": [
+      "Rhythm",
+      "Combos",
+      "Music"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1817230.webp",
+    "description": "A music player fused to Chai’s chest turns every fight into a chance to attack on the beat."
+  },
+  {
+    "id": "rec-524220",
+    "title": "NieR:Automata",
+    "year": 2017,
+    "developer": "PlatinumGames",
+    "genres": [
+      "RPG",
+      "Hack and Slash"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Combos",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/524220.webp",
+    "seriesName": "NieR",
+    "description": "Androids battle machines on an abandoned Earth in a story that changes perspective across multiple routes."
+  },
+  {
+    "id": "rec-1113560",
+    "title": "NieR Replicant",
+    "year": 2021,
+    "developer": "Toylogic",
+    "genres": [
+      "RPG",
+      "Hack and Slash"
+    ],
+    "tags": [
+      "Fantasy",
+      "Combos",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1113560.webp",
+    "seriesName": "NieR",
+    "description": "A young swordsman searches for a cure for his sister with the help of a talking book."
+  },
+  {
+    "id": "rec-220440",
+    "title": "DmC: Devil May Cry",
+    "year": 2013,
+    "developer": "Ninja Theory",
+    "genres": [
+      "Action",
+      "Hack and Slash"
+    ],
+    "tags": [
+      "Demons",
+      "Combos",
+      "Swordplay"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/220440.webp",
+    "description": "Switch between angelic and demonic weapons as Dante tears through the shifting streets of Limbo."
+  },
+  {
+    "id": "rec-1446780",
+    "title": "Monster Hunter Rise",
+    "year": 2021,
+    "developer": "Capcom",
+    "genres": [
+      "RPG",
+      "Co-op"
+    ],
+    "tags": [
+      "Hunting",
+      "Teamwork",
+      "Bosses"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1446780.webp",
+    "seriesName": "Monster Hunter",
+    "description": "Use Wirebugs to vault over monsters and bring materials back to Kamura for new equipment."
+  },
+  {
+    "id": "rec-582010",
+    "title": "Monster Hunter: World",
+    "year": 2018,
+    "developer": "Capcom",
+    "genres": [
+      "RPG",
+      "Co-op"
+    ],
+    "tags": [
+      "Hunting",
+      "Teamwork",
+      "Bosses"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/582010.webp",
+    "seriesName": "Monster Hunter",
+    "description": "Study tracks, prepare traps and hunt enormous creatures across the ecosystems of the New World."
+  },
+  {
+    "id": "rec-990080",
+    "title": "Hogwarts Legacy",
+    "year": 2023,
+    "developer": "Avalanche Software",
+    "genres": [
+      "RPG",
+      "Adventure"
+    ],
+    "tags": [
+      "Magic",
+      "Fantasy",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/990080.webp",
+    "description": "Learn spells, tend magical creatures and investigate ancient magic beyond the castle grounds."
+  },
+  {
+    "id": "rec-1091500",
+    "title": "Cyberpunk 2077",
+    "year": 2020,
+    "developer": "CD Projekt Red",
+    "genres": [
+      "RPG",
+      "Shooter"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Choices",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1091500.webp",
+    "description": "A mercenary in Night City must find a way to survive an experimental implant carrying another personality."
+  },
+  {
+    "id": "rec-489830",
+    "title": "The Elder Scrolls V: Skyrim Special Edition",
+    "year": 2016,
+    "developer": "Bethesda Game Studios",
+    "genres": [
+      "RPG",
+      "Adventure"
+    ],
+    "tags": [
+      "Fantasy",
+      "Magic",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/489830.webp",
+    "description": "Explore a province divided by civil war and learn the language of dragons."
+  },
+  {
+    "id": "rec-377160",
+    "title": "Fallout 4",
+    "year": 2015,
+    "developer": "Bethesda Game Studios",
+    "genres": [
+      "RPG",
+      "Shooter"
+    ],
+    "tags": [
+      "Survival",
+      "Open World",
+      "Crafting"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/377160.webp",
+    "description": "Search the ruins of Boston for a missing child, rebuilding settlements and modifying weapons along the way."
+  },
+  {
+    "id": "rec-1086940",
+    "title": "Baldur’s Gate 3",
+    "year": 2023,
+    "developer": "Larian Studios",
+    "genres": [
+      "RPG",
+      "Co-op"
+    ],
+    "tags": [
+      "Turn Based",
+      "Choices",
+      "Fantasy"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1086940.webp",
+    "description": "A parasite links a party of unlikely companions in a role-playing adventure built around choices and turn-based combat."
+  },
+  {
+    "id": "rec-435150",
+    "title": "Divinity: Original Sin 2",
+    "year": 2017,
+    "developer": "Larian Studios",
+    "genres": [
+      "RPG",
+      "Co-op"
+    ],
+    "tags": [
+      "Turn Based",
+      "Choices",
+      "Fantasy"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/435150.webp",
+    "description": "Escape a prison island and combine elemental spells to reshape the battlefield."
+  },
+  {
+    "id": "rec-1328670",
+    "title": "Mass Effect Legendary Edition",
+    "year": 2021,
+    "developer": "BioWare",
+    "genres": [
+      "RPG",
+      "Shooter"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Choices",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1328670.webp",
+    "description": "Guide Commander Shepard through three connected campaigns where earlier decisions can change later alliances."
+  },
+  {
+    "id": "rec-1462040",
+    "title": "Final Fantasy VII Remake Intergrade",
+    "year": 2021,
+    "developer": "Square Enix",
+    "genres": [
+      "RPG",
+      "Action"
+    ],
+    "tags": [
+      "Fantasy",
+      "Story",
+      "Combos"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1462040.webp",
+    "description": "Join Cloud and Avalanche on a mission against Shinra in the city of Midgar."
+  },
+  {
+    "id": "rec-2515020",
+    "title": "Final Fantasy XVI",
+    "year": 2023,
+    "developer": "Square Enix",
+    "genres": [
+      "RPG",
+      "Hack and Slash"
+    ],
+    "tags": [
+      "Fantasy",
+      "Story",
+      "Swordplay"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2515020.webp",
+    "description": "Clive Rosfield pursues the truth behind a tragedy in a realm divided by powerful summoned beings."
+  },
+  {
+    "id": "rec-1687950",
+    "title": "Persona 5 Royal",
+    "year": 2019,
+    "developer": "Atlus",
+    "genres": [
+      "RPG"
+    ],
+    "tags": [
+      "Turn Based",
+      "Story",
+      "School"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1687950.webp",
+    "description": "Balance school friendships with nighttime heists inside the distorted minds of corrupt adults."
+  },
+  {
+    "id": "rec-638970",
+    "title": "Yakuza 0",
+    "year": 2015,
+    "developer": "Ryu Ga Gotoku Studio",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Crime",
+      "Combos",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/638970.webp",
+    "seriesName": "Yakuza",
+    "description": "Two men in 1980s Japan are drawn into a criminal struggle over a tiny plot of land."
+  },
+  {
+    "id": "rec-1235140",
+    "title": "Yakuza: Like a Dragon",
+    "year": 2020,
+    "developer": "Ryu Ga Gotoku Studio",
+    "genres": [
+      "RPG"
+    ],
+    "tags": [
+      "Crime",
+      "Turn Based",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1235140.webp",
+    "seriesName": "Yakuza",
+    "description": "Build a party of unlikely heroes around Ichiban Kasuga and turn street fights into tactical battles."
+  },
+  {
+    "id": "rec-1237970",
+    "title": "Titanfall 2",
+    "year": 2016,
+    "developer": "Respawn Entertainment",
+    "genres": [
+      "Shooter",
+      "Action"
+    ],
+    "tags": [
+      "Mecha",
+      "Parkour",
+      "Sci-Fi"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1237970.webp",
+    "description": "A militia rifleman and a stranded Titan form a partnership behind enemy lines."
+  },
+  {
+    "id": "rec-379720",
+    "title": "DOOM",
+    "year": 2016,
+    "developer": "id Software",
+    "genres": [
+      "Shooter",
+      "Action"
+    ],
+    "tags": [
+      "Demons",
+      "Fast Combat",
+      "Sci-Fi"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/379720.webp",
+    "seriesName": "DOOM",
+    "description": "Fight through a Martian facility overrun by demons, using close-range attacks to recover health."
+  },
+  {
+    "id": "rec-782330",
+    "title": "DOOM Eternal",
+    "year": 2020,
+    "developer": "id Software",
+    "genres": [
+      "Shooter",
+      "Action"
+    ],
+    "tags": [
+      "Demons",
+      "Fast Combat",
+      "Challenging"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/782330.webp",
+    "seriesName": "DOOM",
+    "description": "Chain dashes, weapon swaps and executions while battling a demonic invasion of Earth."
+  },
+  {
+    "id": "rec-412020",
+    "title": "Metro Exodus",
+    "year": 2019,
+    "developer": "4A Games",
+    "genres": [
+      "Shooter",
+      "Survival"
+    ],
+    "tags": [
+      "Post-apocalyptic",
+      "Stealth",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/412020.webp",
+    "seriesName": "Metro",
+    "description": "Leave the Moscow tunnels aboard a train and search for a place to settle across the changing seasons."
+  },
+  {
+    "id": "rec-286690",
+    "title": "Metro 2033 Redux",
+    "year": 2014,
+    "developer": "4A Games",
+    "genres": [
+      "Shooter",
+      "Survival"
+    ],
+    "tags": [
+      "Post-apocalyptic",
+      "Stealth",
+      "Horror"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/286690.webp",
+    "seriesName": "Metro",
+    "description": "Carry a message through the haunted tunnels of the Moscow underground while managing ammunition and air filters."
+  },
+  {
+    "id": "rec-287390",
+    "title": "Metro: Last Light Redux",
+    "year": 2014,
+    "developer": "4A Games",
+    "genres": [
+      "Shooter",
+      "Survival"
+    ],
+    "tags": [
+      "Post-apocalyptic",
+      "Stealth",
+      "Horror"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/287390.webp",
+    "seriesName": "Metro",
+    "description": "Return to the Metro as rival factions compete for a weapon buried beneath the city."
+  },
+  {
+    "id": "rec-239140",
+    "title": "Dying Light",
+    "year": 2015,
+    "developer": "Techland",
+    "genres": [
+      "Survival",
+      "Co-op"
+    ],
+    "tags": [
+      "Zombies",
+      "Parkour",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/239140.webp",
+    "seriesName": "Dying Light",
+    "description": "Cross rooftops by day and seek shelter before more dangerous infected emerge at night."
+  },
+  {
+    "id": "rec-534380",
+    "title": "Dying Light 2 Stay Human",
+    "year": 2022,
+    "developer": "Techland",
+    "genres": [
+      "Survival",
+      "Co-op"
+    ],
+    "tags": [
+      "Zombies",
+      "Parkour",
+      "Open World"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/534380.webp",
+    "seriesName": "Dying Light",
+    "description": "Use parkour and a paraglider to cross a divided city whose factions compete for control of its infrastructure."
+  },
+  {
+    "id": "rec-2399830",
+    "title": "ARK: Survival Ascended",
+    "year": 2023,
+    "developer": "Studio Wildcard",
+    "genres": [
+      "Survival",
+      "Co-op"
+    ],
+    "tags": [
+      "Crafting",
+      "Dinosaurs",
+      "Open World"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2399830.webp",
+    "description": "Craft a shelter, tame dinosaurs and venture into caves on a mysterious island."
+  },
+  {
+    "id": "rec-49520",
+    "title": "Borderlands 2",
+    "year": 2012,
+    "developer": "Gearbox Software",
+    "genres": [
+      "Shooter",
+      "Co-op"
+    ],
+    "tags": [
+      "Loot",
+      "Sci-Fi",
+      "Split Screen"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/49520.webp",
+    "seriesName": "Borderlands",
+    "description": "Hunt for loot on Pandora and confront Handsome Jack with a team of Vault Hunters."
+  },
+  {
+    "id": "rec-397540",
+    "title": "Borderlands 3",
+    "year": 2019,
+    "developer": "Gearbox Software",
+    "genres": [
+      "Shooter",
+      "Co-op"
+    ],
+    "tags": [
+      "Loot",
+      "Sci-Fi",
+      "Split Screen"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/397540.webp",
+    "seriesName": "Borderlands",
+    "description": "Travel between planets to stop a pair of cult leaders from claiming ancient vaults."
+  },
+  {
+    "id": "rec-1172470",
+    "title": "Apex Legends",
+    "year": 2019,
+    "developer": "Respawn Entertainment",
+    "genres": [
+      "Shooter",
+      "Co-op"
+    ],
+    "tags": [
+      "Battle Royale",
+      "Teamwork",
+      "Online"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1172470.webp",
+    "description": "Build a squad of specialists and combine abilities to survive a shrinking battle arena."
+  },
+  {
+    "id": "rec-1517290",
+    "title": "Battlefield 2042",
+    "year": 2021,
+    "developer": "DICE",
+    "genres": [
+      "Shooter"
+    ],
+    "tags": [
+      "Online",
+      "Vehicles",
+      "Military"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1517290.webp",
+    "seriesName": "Battlefield",
+    "description": "Fight across large maps with vehicles, specialist gadgets and shifting weather."
+  },
+  {
+    "id": "rec-1238840",
+    "title": "Battlefield 1",
+    "year": 2016,
+    "developer": "DICE",
+    "genres": [
+      "Shooter"
+    ],
+    "tags": [
+      "Historical",
+      "Military",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1238840.webp",
+    "seriesName": "Battlefield",
+    "description": "Experience the First World War through several short campaigns and large multiplayer battles."
+  },
+  {
+    "id": "rec-311210",
+    "title": "Call of Duty: Black Ops III",
+    "year": 2015,
+    "developer": "Treyarch",
+    "genres": [
+      "Shooter",
+      "Co-op"
+    ],
+    "tags": [
+      "Military",
+      "Sci-Fi",
+      "Zombies"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/311210.webp",
+    "description": "Cybernetic soldiers face a secret operation gone wrong in a campaign built for cooperative play."
+  },
+  {
+    "id": "rec-730",
+    "title": "Counter-Strike 2",
+    "year": 2023,
+    "developer": "Valve",
+    "genres": [
+      "Shooter"
+    ],
+    "tags": [
+      "Competitive",
+      "Online",
+      "Teamwork"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/730.webp",
+    "description": "Coordinate a team economy, control sight lines and fight over bomb sites in short tactical rounds."
+  },
+  {
+    "id": "rec-220240",
+    "title": "Far Cry 3",
+    "year": 2012,
+    "developer": "Ubisoft Montreal",
+    "genres": [
+      "Shooter",
+      "Stealth"
+    ],
+    "tags": [
+      "Open World",
+      "Survival",
+      "Archery"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/220240.webp",
+    "seriesName": "Far Cry",
+    "description": "Rescue your friends from pirates while exploring an island filled with wildlife and enemy outposts."
+  },
+  {
+    "id": "rec-298110",
+    "title": "Far Cry 4",
+    "year": 2014,
+    "developer": "Ubisoft Montreal",
+    "genres": [
+      "Shooter",
+      "Stealth"
+    ],
+    "tags": [
+      "Open World",
+      "Hunting",
+      "Archery"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/298110.webp",
+    "seriesName": "Far Cry",
+    "description": "Return to Kyrat and become embroiled in a rebellion in the Himalayas."
+  },
+  {
+    "id": "rec-552520",
+    "title": "Far Cry 5",
+    "year": 2018,
+    "developer": "Ubisoft Montreal",
+    "genres": [
+      "Shooter",
+      "Co-op"
+    ],
+    "tags": [
+      "Open World",
+      "Vehicles",
+      "Teamwork"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/552520.webp",
+    "seriesName": "Far Cry",
+    "description": "Join a resistance movement against a cult that has taken over a county in Montana."
+  },
+  {
+    "id": "rec-2369390",
+    "title": "Far Cry 6",
+    "year": 2021,
+    "developer": "Ubisoft Toronto",
+    "genres": [
+      "Shooter",
+      "Co-op"
+    ],
+    "tags": [
+      "Open World",
+      "Vehicles",
+      "Teamwork"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2369390.webp",
+    "seriesName": "Far Cry",
+    "description": "Improvise weapons and recruit allies in a guerrilla campaign across Yara."
+  },
+  {
+    "id": "rec-307690",
+    "title": "Sleeping Dogs: Definitive Edition",
+    "year": 2014,
+    "developer": "United Front Games",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tags": [
+      "Open World",
+      "Crime",
+      "Martial Arts"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/307690.webp",
+    "description": "An undercover officer infiltrates a Hong Kong triad while struggling to balance his two identities."
+  },
+  {
+    "id": "rec-447040",
+    "title": "Watch Dogs 2",
+    "year": 2016,
+    "developer": "Ubisoft Montreal",
+    "genres": [
+      "Action",
+      "Stealth"
+    ],
+    "tags": [
+      "Open World",
+      "Hacking",
+      "Crime"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/447040.webp",
+    "description": "Hack vehicles, cameras and security systems to expose surveillance across the San Francisco Bay Area."
+  },
+  {
+    "id": "rec-1659040",
+    "title": "Hitman World of Assassination",
+    "year": 2023,
+    "developer": "IO Interactive",
+    "genres": [
+      "Stealth"
+    ],
+    "tags": [
+      "Disguises",
+      "Sandbox",
+      "Assassination"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1659040.webp",
+    "description": "Study your target’s routine, borrow disguises and engineer accidents as Agent 47."
+  },
+  {
+    "id": "rec-287700",
+    "title": "Metal Gear Solid V: The Phantom Pain",
+    "year": 2015,
+    "developer": "Kojima Productions",
+    "genres": [
+      "Action",
+      "Stealth"
+    ],
+    "tags": [
+      "Open World",
+      "Military",
+      "Espionage"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/287700.webp",
+    "description": "Build a private army and infiltrate outposts in Afghanistan and Central Africa."
+  },
+  {
+    "id": "rec-205100",
+    "title": "Dishonored",
+    "year": 2012,
+    "developer": "Arkane Studios",
+    "genres": [
+      "Action",
+      "Stealth"
+    ],
+    "tags": [
+      "Powers",
+      "Assassination",
+      "Choices"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/205100.webp",
+    "seriesName": "Dishonored",
+    "description": "Clear a royal bodyguard’s name using supernatural powers and routes hidden above the streets of Dunwall."
+  },
+  {
+    "id": "rec-403640",
+    "title": "Dishonored 2",
+    "year": 2016,
+    "developer": "Arkane Studios",
+    "genres": [
+      "Action",
+      "Stealth"
+    ],
+    "tags": [
+      "Powers",
+      "Assassination",
+      "Choices"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/403640.webp",
+    "seriesName": "Dishonored",
+    "description": "Choose Emily or Corvo and explore the clockwork rooms and coastal districts of Karnaca."
+  },
+  {
+    "id": "rec-1213210",
+    "title": "Command & Conquer Remastered Collection",
+    "year": 2020,
+    "developer": "Petroglyph",
+    "genres": [
+      "Strategy"
+    ],
+    "tags": [
+      "Military",
+      "Base Building",
+      "Real Time"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/1213210.webp",
+    "description": "Build bases, gather resources and command armies across the remastered original and Red Alert campaigns."
+  },
+  {
+    "id": "rec-214490",
+    "title": "Alien: Isolation",
+    "year": 2014,
+    "developer": "Creative Assembly",
+    "genres": [
+      "Horror",
+      "Survival"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Stealth",
+      "Survival"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/214490.webp",
+    "description": "Hide from a creature that hunts by sound while searching a failing space station for clues about your mother."
+  },
+  {
+    "id": "rec-268050",
+    "title": "The Evil Within",
+    "year": 2014,
+    "developer": "Tango Gameworks",
+    "genres": [
+      "Horror",
+      "Survival"
+    ],
+    "tags": [
+      "Supernatural",
+      "Survival",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/268050.webp",
+    "seriesName": "The Evil Within",
+    "description": "A detective investigating a hospital massacre wakes inside a nightmare with few supplies."
+  },
+  {
+    "id": "rec-601430",
+    "title": "The Evil Within 2",
+    "year": 2017,
+    "developer": "Tango Gameworks",
+    "genres": [
+      "Horror",
+      "Survival"
+    ],
+    "tags": [
+      "Supernatural",
+      "Survival",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/601430.webp",
+    "seriesName": "The Evil Within",
+    "description": "Enter a crumbling simulated town to search for Sebastian’s missing daughter."
+  },
+  {
+    "id": "rec-1196590",
+    "title": "Resident Evil Village",
+    "year": 2021,
+    "developer": "Capcom",
+    "genres": [
+      "Horror",
+      "Action"
+    ],
+    "tags": [
+      "Survival",
+      "Exploration",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1196590.webp",
+    "seriesName": "Resident Evil",
+    "description": "Ethan Winters follows a trail into a snowbound village ruled by four dangerous lords."
+  },
+  {
+    "id": "rec-304240",
+    "title": "Resident Evil HD Remaster",
+    "year": 2015,
+    "developer": "Capcom",
+    "genres": [
+      "Horror",
+      "Survival"
+    ],
+    "tags": [
+      "Zombies",
+      "Puzzles",
+      "Survival"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/304240.webp",
+    "seriesName": "Resident Evil",
+    "description": "Investigate a mansion filled with locked rooms, scarce ammunition and the remains of a secret experiment."
+  },
+  {
+    "id": "rec-2124490",
+    "title": "Silent Hill 2",
+    "year": 2024,
+    "developer": "Bloober Team",
+    "genres": [
+      "Horror",
+      "Survival"
+    ],
+    "tags": [
+      "Psychological",
+      "Story",
+      "Puzzles"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/2124490.webp",
+    "description": "James follows a letter from his late wife into the fog-covered streets of Silent Hill."
+  },
+  {
+    "id": "rec-1693980",
+    "title": "Dead Space",
+    "year": 2023,
+    "developer": "Motive Studio",
+    "genres": [
+      "Horror",
+      "Survival"
+    ],
+    "tags": [
+      "Sci-Fi",
+      "Survival",
+      "Story"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1693980.webp",
+    "description": "Repair a mining ship as Isaac Clarke and use industrial tools to fight its transformed crew."
+  },
+  {
+    "id": "rec-860510",
+    "title": "Little Nightmares II",
+    "year": 2021,
+    "developer": "Tarsier Studios",
+    "genres": [
+      "Horror",
+      "Platformer"
+    ],
+    "tags": [
+      "Puzzles",
+      "Stealth",
+      "Atmosphere"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/860510.webp",
+    "seriesName": "Little Nightmares",
+    "description": "Mono and Six cross a distorted city while following the signal from a distant tower."
+  },
+  {
+    "id": "rec-424840",
+    "title": "Little Nightmares",
+    "year": 2017,
+    "developer": "Tarsier Studios",
+    "genres": [
+      "Horror",
+      "Platformer"
+    ],
+    "tags": [
+      "Puzzles",
+      "Stealth",
+      "Atmosphere"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/424840.webp",
+    "seriesName": "Little Nightmares",
+    "description": "Sneak past enormous captors and solve environmental puzzles aboard the Maw."
+  },
+  {
+    "id": "rec-367520",
+    "title": "Hollow Knight",
+    "year": 2017,
+    "developer": "Team Cherry",
+    "genres": [
+      "Platformer",
+      "Adventure"
+    ],
+    "tags": [
+      "Exploration",
+      "Challenging",
+      "Bosses"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/367520.webp",
+    "description": "Chart the forgotten tunnels of Hallownest and master new abilities to reach hidden districts."
+  },
+  {
+    "id": "rec-1145360",
+    "title": "Hades",
+    "year": 2020,
+    "developer": "Supergiant Games",
+    "genres": [
+      "Action",
+      "Hack and Slash"
+    ],
+    "tags": [
+      "Mythology",
+      "Roguelike",
+      "Fast Combat"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1145360.webp",
+    "description": "Escape the underworld as Zagreus, combining gifts from the gods on each attempt."
+  },
+  {
+    "id": "rec-588650",
+    "title": "Dead Cells",
+    "year": 2018,
+    "developer": "Motion Twin",
+    "genres": [
+      "Action",
+      "Platformer"
+    ],
+    "tags": [
+      "Roguelike",
+      "Challenging",
+      "Fast Combat"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/588650.webp",
+    "description": "Run through shifting castle corridors and test new weapons after each defeat."
+  },
+  {
+    "id": "rec-268910",
+    "title": "Cuphead",
+    "year": 2017,
+    "developer": "Studio MDHR",
+    "genres": [
+      "Platformer",
+      "Co-op"
+    ],
+    "tags": [
+      "Bosses",
+      "Challenging",
+      "Local Co-op"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/268910.webp",
+    "description": "Read elaborate boss patterns and dodge volleys of projectiles to repay a debt to the Devil."
+  },
+  {
+    "id": "rec-504230",
+    "title": "Celeste",
+    "year": 2018,
+    "developer": "Maddy Makes Games",
+    "genres": [
+      "Platformer"
+    ],
+    "tags": [
+      "Precision",
+      "Challenging",
+      "Story"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/504230.webp",
+    "description": "Help Madeline scale a mountain with precise jumps, wall climbs and a midair dash."
+  },
+  {
+    "id": "rec-261570",
+    "title": "Ori and the Blind Forest",
+    "year": 2015,
+    "developer": "Moon Studios",
+    "genres": [
+      "Platformer",
+      "Adventure"
+    ],
+    "tags": [
+      "Exploration",
+      "Story",
+      "Fantasy"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/261570.webp",
+    "seriesName": "Ori",
+    "description": "Restore a dying forest by learning to redirect projectiles and leap between obstacles."
+  },
+  {
+    "id": "rec-1057090",
+    "title": "Ori and the Will of the Wisps",
+    "year": 2020,
+    "developer": "Moon Studios",
+    "genres": [
+      "Platformer",
+      "Adventure"
+    ],
+    "tags": [
+      "Exploration",
+      "Story",
+      "Fantasy"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/1057090.webp",
+    "seriesName": "Ori",
+    "description": "Search for a lost friend across a vast forest filled with hidden routes and towering enemies."
+  },
+  {
+    "id": "rec-105600",
+    "title": "Terraria",
+    "year": 2011,
+    "developer": "Re-Logic",
+    "genres": [
+      "Survival",
+      "Co-op"
+    ],
+    "tags": [
+      "Crafting",
+      "Sandbox",
+      "Exploration"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/105600.webp",
+    "description": "Dig for ore, build a settlement and summon bosses in a world shaped block by block."
+  },
+  {
+    "id": "rec-413150",
+    "title": "Stardew Valley",
+    "year": 2016,
+    "developer": "ConcernedApe",
+    "genres": [
+      "Simulation",
+      "Co-op"
+    ],
+    "tags": [
+      "Farming",
+      "Relaxing",
+      "Crafting"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/413150.webp",
+    "description": "Restore a neglected farm and get to know the residents of Pelican Town through the seasons."
+  },
+  {
+    "id": "rec-1055540",
+    "title": "A Short Hike",
+    "year": 2019,
+    "developer": "adamgryu",
+    "genres": [
+      "Adventure"
+    ],
+    "tags": [
+      "Exploration",
+      "Relaxing",
+      "Flight"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1055540.webp",
+    "description": "Climb a mountain at your own pace, fishing, gliding and helping fellow hikers along the way."
+  },
+  {
+    "id": "rec-477160",
+    "title": "Human: Fall Flat",
+    "year": 2016,
+    "developer": "No Brakes Games",
+    "genres": [
+      "Puzzle",
+      "Co-op"
+    ],
+    "tags": [
+      "Physics",
+      "Teamwork",
+      "Local Co-op"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/477160.webp",
+    "description": "Guide a wobbly character through physics puzzles by grabbing and moving objects with both hands."
+  },
+  {
+    "id": "rec-728880",
+    "title": "Overcooked! 2",
+    "year": 2018,
+    "developer": "Ghost Town Games",
+    "genres": [
+      "Simulation",
+      "Co-op"
+    ],
+    "tags": [
+      "Cooking",
+      "Teamwork",
+      "Local Co-op"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/728880.webp",
+    "description": "Divide kitchen duties with friends as moving platforms and unexpected hazards interrupt dinner service."
+  },
+  {
+    "id": "rec-620",
+    "title": "Portal 2",
+    "year": 2011,
+    "developer": "Valve",
+    "genres": [
+      "Puzzle",
+      "Co-op"
+    ],
+    "tags": [
+      "Physics",
+      "Sci-Fi",
+      "Teamwork"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/620.webp",
+    "description": "Place linked portals and use momentum to escape test chambers alone or with a partner."
+  },
+  {
+    "id": "rec-1551360",
+    "title": "Forza Horizon 5",
+    "year": 2021,
+    "developer": "Playground Games",
+    "genres": [
+      "Racing"
+    ],
+    "tags": [
+      "Open World",
+      "Cars",
+      "Online"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1551360.webp",
+    "description": "Race across Mexico, collecting cars and switching from road circuits to off-road events."
+  },
+  {
+    "id": "rec-1222680",
+    "title": "Need for Speed Heat",
+    "year": 2019,
+    "developer": "Ghost Games",
+    "genres": [
+      "Racing"
+    ],
+    "tags": [
+      "Open World",
+      "Cars",
+      "Police"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/1222680.webp",
+    "seriesName": "Need for Speed",
+    "description": "Earn money in sanctioned daytime races and risk it in nighttime pursuits across Palm City."
+  },
+  {
+    "id": "rec-1846380",
+    "title": "Need for Speed Unbound",
+    "year": 2022,
+    "developer": "Criterion Games",
+    "genres": [
+      "Racing"
+    ],
+    "tags": [
+      "Open World",
+      "Cars",
+      "Police"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1846380.webp",
+    "seriesName": "Need for Speed",
+    "description": "Enter street races and evade police to qualify for a major showdown in Lakeshore."
+  },
+  {
+    "id": "rec-389730",
+    "title": "Tekken 7",
+    "year": 2015,
+    "developer": "Bandai Namco Studios",
+    "genres": [
+      "Fighting"
+    ],
+    "tags": [
+      "Combos",
+      "Competitive",
+      "Martial Arts"
+    ],
+    "platforms": [
+      "PS4",
+      "PC"
+    ],
+    "cover": "Image/discover/389730.webp",
+    "seriesName": "Tekken",
+    "description": "Learn launchers, counters and juggle combos as the Mishima family feud reaches a turning point."
+  },
+  {
+    "id": "rec-1778820",
+    "title": "Tekken 8",
+    "year": 2024,
+    "developer": "Bandai Namco Studios",
+    "genres": [
+      "Fighting"
+    ],
+    "tags": [
+      "Combos",
+      "Competitive",
+      "Martial Arts"
+    ],
+    "platforms": [
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1778820.webp",
+    "seriesName": "Tekken",
+    "description": "Use the Heat system to maintain pressure in a new chapter of the Mishima conflict."
+  },
+  {
+    "id": "rec-1364780",
+    "title": "Street Fighter 6",
+    "year": 2023,
+    "developer": "Capcom",
+    "genres": [
+      "Fighting"
+    ],
+    "tags": [
+      "Combos",
+      "Competitive",
+      "Martial Arts"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/1364780.webp",
+    "description": "Create a fighter for World Tour or challenge rivals using the Drive system."
+  },
+  {
+    "id": "rec-678950",
+    "title": "Dragon Ball FighterZ",
+    "year": 2018,
+    "developer": "Arc System Works",
+    "genres": [
+      "Fighting"
+    ],
+    "tags": [
+      "Combos",
+      "Anime",
+      "Competitive"
+    ],
+    "platforms": [
+      "PS4",
+      "PS5",
+      "PC"
+    ],
+    "cover": "Image/discover/678950.webp",
+    "description": "Build a team of three Dragon Ball fighters and call in assists to extend aerial combos."
+  },
+  {
+    "id": "rec-546560",
+    "title": "Half-Life: Alyx",
+    "year": 2020,
+    "developer": "Valve",
+    "genres": [
+      "Shooter",
+      "Horror"
+    ],
+    "tags": [
+      "VR",
+      "Sci-Fi",
+      "Puzzles"
+    ],
+    "platforms": [
+      "PC"
+    ],
+    "cover": "Image/discover/546560.webp",
+    "description": "Use a VR headset and gravity gloves to search the streets of City 17 for a way to rescue Eli Vance."
+  }
+]
