@@ -2,15 +2,15 @@
 
 // The editor has no write endpoint. Only its private copy is editable.
 let draft;
-const downloads=new Map();
+const drafts=new Map(),downloads=new Map();
 function exportData(id){
-  const {library,...catalog}=draft;
-  if(id===null)return catalog;
-  return {userId:id,library:library.filter(row=>row.userId===id).map(({userId,...entry})=>entry)};
+  const {library,customGames}=drafts.get(id);
+  const file={userId:id,library:library.map(({userId,...entry})=>entry)};
+  if(customGames.length)file.customGames=customGames;
+  return file;
 }
 const snapshot=id=>JSON.stringify(exportData(id));
-const files=()=>[null,...draft.users.map(u=>u.id)];
-const pending=()=>files().filter(id=>snapshot(id)!==downloads.get(id));
+const pending=()=>[...drafts.keys()].filter(id=>snapshot(id)!==downloads.get(id));
 window.addEventListener('beforeunload',event=>{
   if(draft && pending().length){
     event.preventDefault();
@@ -19,29 +19,27 @@ window.addEventListener('beforeunload',event=>{
 });
 
 function renderEditor(){
-  if(!draft){
-    draft=structuredClone(db);
-    for(const id of files())downloads.set(id,snapshot(id));
+  if(!drafts.has(user.id)){
+    drafts.set(user.id,structuredClone(db));
+    downloads.set(user.id,snapshot(user.id));
   }
+  draft=drafts.get(user.id);
   document.title='Library editor · Games';
   const records=new Map(draft.library.filter(row=>row.userId===user.id).map(row=>[row.gameId,row]));
   main.innerHTML=`<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${icon('house-door')} Home</a>${icon('chevron-right')}<span aria-current="page">Admin</span></nav>
     <div class="editor-title">
       <div><h1>Library editor</h1><p>Edits stay in this tab. Export a copy before closing. The live library stays unchanged.</p></div>
       <div class="editor-actions"><button id="add-game">${icon('plus-lg')} Add game</button>
-        <button id="catalog-export">${icon('collection')} Export catalog</button>
-        <button class="cta" id="export">${icon('download')} Export ${esc(user.name)}.json</button></div>
+        <button class="cta" id="export">${icon('download')} Export</button></div>
     </div>
-    <div class="editor-toolbar">
-      <div class="profiles" role="group" aria-label="Edit profile">${draft.users.map(u=>`<button data-profile="${u.id}" aria-pressed="${u.id===user.id}">${avatar(u)} ${esc(u.name)}</button>`).join('')}</div>
-      <label class="search">${icon('search')}<input type="search" aria-label="Find a game" placeholder="Find a game…"></label>
-      <select id="show-status" aria-label="Filter by status"><option value="">All statuses</option>${['Unassigned',...statuses].map(s=>`<option>${s}</option>`).join('')}</select>
-      <span id="visible-count"></span>
+    <div class="bar editor-toolbar">
+      <div class="editor-count">${icon('collection')}<strong id="visible-count"></strong> games</div>
+      ${libraryFilters([...statuses,'Unassigned'])}
     </div>
     <div class="editor-sheet glass">
       <div class="editor-row editor-labels" aria-hidden="true"><span>Game</span><span>Platform</span><span>Status</span><span>Rating</span><span>Finished</span><span></span></div>
       <div id="entries"></div>
-      <p id="no-match" hidden>No matches. Try another title or status.</p>
+      <p id="no-match" hidden>No matches. <button type="button">Clear search & filters</button></p>
     </div>
     <div class="export-bar"><span role="status" id="notice"></span><span>Profile file · db/users/${user.id}.json</span></div>
     ${newGameDialog()}`;
@@ -49,21 +47,22 @@ function renderEditor(){
   const notice=$('#notice');
   function updateNotice(message=''){
     const changes=pending();
-    const names=changes.map(id=>id===null?'catalog':id).join(', ');
+    const names=changes.join(', ');
     notice.textContent=message+(changes.length?'Pending exports: '+names:'No pending changes');
-    $('#catalog-export').classList.toggle('pending',changes.includes(null));
-    main.querySelectorAll('[data-profile]').forEach(b=>b.classList.toggle('pending',changes.includes(b.dataset.profile)));
+    $('#export').classList.toggle('pending',changes.includes(user.id));
   }
   function filter(){
     const query=$('input[type=search]').value.trim().toLowerCase();
-    const status=$('#show-status').value;
+    const status=$('#Status').value,platform=$('#Platform').value,rating=$('#Rating').value;
     let count=0;
     for(const node of entries.children){
-      const current=records.get(node.dataset.id)?.status||'Unassigned';
-      node.hidden=!node.dataset.title.includes(query)||Boolean(status&&current!==status);
+      const row=records.get(node.dataset.id);
+      node.hidden=!node.dataset.title.includes(query)||Boolean(status&&(row?.status||'Unassigned')!==status)
+        ||Boolean(platform&&node.querySelector('[data-field=platform]').value!==platform)
+        ||Boolean(rating&&row?.rating!==rating);
       if(!node.hidden)count++;
     }
-    $('#visible-count').textContent=count+' / '+draft.games.length+' games';
+    $('#visible-count').textContent=count+' / '+draft.games.length;
     $('#no-match').hidden=!!count;
   }
   function rowMarkup(game){
@@ -77,9 +76,9 @@ function renderEditor(){
       <label><span>Platform</span><select aria-label="Platform" data-field="platform" ${disabled}>${list(draft.platforms,platform)}</select></label>
       <label><span>Status</span><select aria-label="Status" data-field="status">${list(['Unassigned',...statuses],row?.status||'Unassigned')}</select></label>
       <div class="editor-rating"><span>Rating</span><div>
-        ${[...ratings].reverse().map(v=>`<button data-rating="${v}" aria-label="${v}" title="${v} · ${starCounts[v]} stars" aria-pressed="${v===row?.rating}" ${disabled}>${starCounts[v]}${icon('star-fill')}</button>`).join('')}
+        ${[...ratings].reverse().map(v=>`<button data-rating="${v}" aria-label="${starCounts[v]} stars · ${v}" title="${v} · ${starCounts[v]} stars" aria-pressed="${v===row?.rating}" ${disabled}>${icon(starCounts[v]<=starCounts[row?.rating]?'star-fill':'star')}</button>`).join('')}
         <button data-rating="" title="Clear rating" aria-label="Clear rating" ${disabled}>${icon('x-lg')}</button></div></div>
-      <label><span>Finished</span><input type="date" aria-label="Finished" data-field="finishedAt" value="${esc(row?.finishedAt)}" ${row?.status==='Completed'?'':'disabled'}></label>
+      <label class="date-cell"><span>Finished</span><div class="date-control">${icon('calendar3')}<input type="date" dir="ltr" aria-label="Finished" data-field="finishedAt" value="${esc(row?.finishedAt)}" ${row?.status==='Completed'?'':'disabled'}></div></label>
       <button data-undo title="Restore original entry" aria-label="Restore original entry">${icon('arrow-counterclockwise')}</button>
     </div>`;
   }
@@ -127,15 +126,15 @@ function renderEditor(){
     else change(node,{...records.get(id),rating:button.dataset.rating||null},'[data-rating="'+button.dataset.rating+'"]');
   };
   $('input[type=search]').oninput=filter;
-  $('#show-status').onchange=filter;
-  main.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>render(b.dataset.profile));
+  main.querySelectorAll('.picker').forEach(el=>bindPicker(el,filter));
+  $('#no-match button').onclick=()=>{resetFilters();filter()};
   function download(id){
     try{
       validate(draft);
       const blob=new Blob([JSON.stringify(exportData(id),null,2)+'\n'],{type:'application/json'});
       const anchor=document.createElement('a');
       anchor.href=URL.createObjectURL(blob);
-      anchor.download=(id===null?'games':id)+'-export-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+      anchor.download=id+'-export-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
       anchor.click();
       setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
       downloads.set(id,snapshot(id));
@@ -143,12 +142,11 @@ function renderEditor(){
     }catch(error){notice.textContent=error.message}
   };
   $('#export').onclick=()=>download(user.id);
-  $('#catalog-export').onclick=()=>download(null);
   bindNewGame(game=>{
     draft.games.unshift(game);
+    draft.customGames.unshift(game);
     entries.prepend(makeRow(game));
-    $('#show-status').value='';
-    $('input[type=search]').value='';
+    resetFilters();
     filter();updateNotice();
     entries.firstElementChild.querySelector('[data-field=status]').focus();
   });
@@ -158,7 +156,7 @@ function renderEditor(){
 function newGameDialog(){
   return `<dialog id="new-game" aria-labelledby="add-title"><form>
     <div class="dialog-title"><h2 id="add-title">Add game</h2><button type="button" aria-label="Close">${icon('x-lg')}</button></div>
-    <p>Export the catalog after adding a title. Export your profile separately to keep your progress.</p>
+    <p>This title will be included in the current profile’s JSON export.</p>
     <div class="game-form">
       <label>Title<input name="title" required maxlength="160" autofocus></label>
       <label>Unique ID<input name="id" pattern="[a-zA-Z0-9_\\-]+" placeholder="game-id" required></label>

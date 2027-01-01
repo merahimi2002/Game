@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 const main = $('main'), page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
 const statuses = ['Playing','Completed','Not Started','Dropped'];
-const ratings = ['Excellent','Good','Average','Poor'];
+const ratings = ['Excellent','Good','Average','Fair','Poor'];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icon = name => `<i class="bi bi-${name}" aria-hidden="true"></i>`;
@@ -106,7 +106,7 @@ function series(g){
     }).join('')}</div>
   </section>`;
 }
-const starCounts={Excellent:5,Good:4,Average:3,Poor:1};
+const starCounts={Excellent:5,Good:4,Average:3,Fair:2,Poor:1};
 function cardStars(rating){
   if(!rating)return '';
   const filled=starCounts[rating];
@@ -208,8 +208,8 @@ function banner(){
   schedule();
 }
 const filterIcons={
-  Status:['collection','play-circle','check2-circle','hourglass-split','stop-circle'],
-  Rating:['stars','trophy','hand-thumbs-up','dash-circle','hand-thumbs-down']
+  Status:['collection','play-circle','check2-circle','hourglass-split','stop-circle','person-dash'],
+  Rating:['stars','trophy','hand-thumbs-up','dash-circle','emoji-frown','hand-thumbs-down']
 };
 function optionIcon(name,value,index){
   if(name==='Platform'){
@@ -269,11 +269,25 @@ function bindPicker(picker,filter){
     else options[(next+options.length)%options.length].focus();
   };
 }
+function resetFilters(){
+  document.querySelectorAll('.picker').forEach(el=>{
+    const trigger=el.firstElementChild;
+    trigger.value='';
+    trigger.firstElementChild.className='bi bi-'+trigger.dataset.icon;
+    trigger.setAttribute('aria-label',trigger.id);
+    trigger.querySelector('span').textContent=trigger.id;
+    el.querySelectorAll('[role=option]').forEach(opt=>opt.setAttribute('aria-selected',String(!opt.value)));
+  });
+  $('input[type=search]').value='';
+}
+function libraryFilters(statusOptions){
+  return `<div class="filters">
+    <label class="search">${icon('search')}<input type="search" aria-label="Search games" placeholder="Search games…"></label>
+    ${select('Status',statusOptions)}${select('Platform',db.platforms)}${select('Rating',ratings)}</div>`;
+}
 function home(){
   main.innerHTML=`<section class="hero" aria-label="Featured games"></section>
-    <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2><div class="filters">
-    <label class="search">${icon('search')}<input type="search" aria-label="Search games" placeholder="Search games…"></label>
-    ${select('Status',statuses)}${select('Platform',db.platforms)}${select('Rating',ratings)}</div></div>
+    <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2>${libraryFilters(statuses)}</div>
     <div id="results"></div></section>`;
   banner();
   function filter(){
@@ -292,16 +306,8 @@ function home(){
         <p>${query?'No matches for “'+esc($('input[type=search]').value.trim())+'”. ':''}Try another title or clear your filters.</p>
         <button class="cta">${icon('arrow-counterclockwise')} Clear search & filters</button></div>`;
       $('.no-results button').onclick=()=>{
-        document.querySelectorAll('.picker').forEach(el=>{
-          const trigger=el.firstElementChild;
-          trigger.value='';
-          trigger.firstElementChild.className='bi bi-'+trigger.dataset.icon;
-          trigger.setAttribute('aria-label',trigger.id);
-          trigger.querySelector('span').textContent=trigger.id;
-          el.querySelectorAll('[role=option]').forEach(opt=>opt.setAttribute('aria-selected',String(!opt.value)));
-        });
-        const input=$('input[type=search]');
-        input.value='';input.focus();filter();
+        resetFilters();
+        $('input[type=search]').focus();filter();
       };
       return;
     }
@@ -450,9 +456,12 @@ function stats(){
   });
   watch();
 }
+const profileData=new Map();
 function render(id){
   slideTimer?.cancel();
   user=db.users.find(u=>u.id===id)||db.users.find(u=>u.id==='gust')||db.users[0];
+  db=profileData.get(user.id);
+  games=validate(db);
   save('user',user.id);
   if(page==='game'||page==='admin'||params.has('user')){
     params.set('user',user.id);history.replaceState(null,'','?'+params+location.hash);
@@ -507,16 +516,21 @@ async function readJSON(file){
 async function loadLibrary(){
   const catalog=await readJSON('db/games.json');
   validate({...catalog,library:[]});
-  const records=await Promise.all(catalog.users.map(async ({id})=>{
+  await Promise.all(catalog.users.map(async ({id})=>{
     const file='db/users/'+id+'.json';
     const profile=await readJSON(file);
     if(profile.userId!==id || !Array.isArray(profile.library))throw Error('Check '+file);
-    return profile.library.map(entry=>({...entry,userId:id}));
+    const extra=profile.customGames??[];
+    if(!Array.isArray(extra))throw Error('Check '+file);
+    const data={...catalog,games:[...extra,...catalog.games],customGames:extra,
+      library:profile.library.map(entry=>({...entry,userId:id}))};
+    validate(data);
+    profileData.set(id,data);
   }));
-  return {...catalog,library:records.flat()};
+  return catalog;
 }
 loadLibrary().then(data=>{
-  games=validate(data);db=data;
+  db=data;
   const requested=params.get('user');
   render(data.users.some(u=>u.id===requested)?requested:read('user'));
   if(initialHash==='#collection' && page==='index'){
