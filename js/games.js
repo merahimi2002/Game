@@ -28,7 +28,7 @@ function validate(data){
     }
   }
   check(data.users.length && data.users.every(u=>u.name),'Check the profiles.');
-  games=new Map(data.games.map(g=>[g.id,g]));
+  const games=new Map(data.games.map(g=>[g.id,g]));
   for(const g of data.games) check(typeof g.title==='string' && Array.isArray(g.genres) && Array.isArray(g.platforms) && g.platforms.every(p=>data.platforms.includes(p)),'Check game '+g.id);
   for(const s of data.series)check(s.order.length && s.order.every(id=>games.has(id)) && new Set(s.order).size===s.order.length,'Check series '+s.name);
   const seen=new Set();
@@ -39,6 +39,7 @@ function validate(data){
       data.platforms.includes(r.platform) && (!r.finishedAt || /^\d{4}-\d\d-\d\d$/.test(r.finishedAt) && !isNaN(Date.parse(r.finishedAt)) && new Date(r.finishedAt).toISOString().startsWith(r.finishedAt)), 'Check library entry '+key);
     seen.add(key);
   }
+  return games;
 }
 function applyTheme(){
   const root=document.documentElement;
@@ -459,7 +460,8 @@ function render(id){
   if(!Array.isArray(theme?.colors) || theme.colors.length!==2 || !theme.colors.every(c=>/^#[a-f0-9]{6}$/i.test(c)))theme={mode:'dark',colors:[...palettes[0]]};
   applyTheme();header();
   document.title=page==='stats'?'Stats · Games':'Games';
-  ({index:home,game:details,stats})[page]();
+  if(page==='admin')renderEditor();
+  else ({index:home,game:details,stats})[page]();
   if(!reduced.matches && initialHash!=='#collection')main.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
 }
 // Resolve in-page links after the JSON-backed sections exist.
@@ -499,7 +501,7 @@ fetch('db/games.json',{cache:'no-cache'}).then(res=>{
   if(!res.ok)throw Error('Could not load db/games.json');
   return res.json();
 }).then(data=>{
-  validate(data);db=data;render(params.get('user')||read('user'));
+  games=validate(data);db=data;render(params.get('user')||read('user'));
   if(initialHash==='#collection' && page==='index'){
     history.replaceState(history.state,'',location.pathname+location.search+initialHash);
     requestAnimationFrame(()=>scrollToSection(initialHash));
@@ -507,3 +509,4 @@ fetch('db/games.json',{cache:'no-cache'}).then(res=>{
 }).catch(err=>{
   main.innerHTML=`<h1>Library unavailable</h1><p>${location.protocol==='file:'?'Launch Games.cmd to start the local server.':esc(err.message)}</p><a href="">Retry</a>`;
 });
+

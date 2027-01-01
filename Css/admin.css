@@ -1,0 +1,70 @@
+.editor-title,.editor-actions,.editor-toolbar,.profiles,.profiles button,.editor-actions button,.game-cell,.editor-rating div,.export-bar,.dialog-title{
+  display:flex;align-items:center;gap:10px
+}
+.editor-title,.export-bar,.dialog-title{justify-content:space-between}
+.editor-title,.editor-toolbar,.export-bar{flex-wrap:wrap}
+.editor-title{margin:20px 0 28px}
+.editor-title h1{font-size:clamp(32px,4vw,50px);margin:0 0 10px}
+.editor-title p,dialog p,.game-cell small,#visible-count,.export-bar{color:var(--muted);font-size:14px;margin:0}
+.editor-actions button,.editor-toolbar select,.profiles,.editor-row select,.editor-row input,dialog input:not([type=checkbox]),dialog textarea{
+  border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:10px 14px;border-radius:12px
+}
+.editor-actions .cta,dialog .cta{margin:0;background:var(--blend);color:var(--ink)}
+.editor-toolbar{margin-bottom:18px}
+.profiles{padding:4px;gap:5px;margin-right:auto}
+.profiles button{padding:5px 14px 5px 7px;border-radius:9px;font-weight:600}
+.profiles [aria-pressed=true],.editor-actions button:not(.cta):hover,.editor-row:hover{background:var(--glow)}
+.profiles .avatar{width:25px;height:25px}
+.editor-sheet{overflow:hidden}
+.editor-row{
+  display:grid;grid-template-columns:minmax(170px,1fr) 105px 148px 226px 164px 32px;
+  align-items:center;gap:14px;padding:13px 20px;border-top:1px solid var(--line);font-size:14px
+}
+.editor-row[hidden]{display:none}
+.editor-labels,.editor-row label span,.editor-rating>span{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.editor-labels{border:0;background:var(--line)}
+.editor-row label span,.editor-rating>span{display:none}
+.game-cell .art{width:42px;flex:none;border-radius:7px;aspect-ratio:2/3}
+.game-cell strong{display:block;overflow-wrap:anywhere}
+.game-cell small{font-size:12px;overflow-wrap:anywhere}
+.editor-row select,.editor-row input{width:100%;min-width:0;padding:9px;border-radius:9px;color-scheme:inherit}
+.editor-rating div{gap:4px}
+.editor-rating button,[data-undo]{display:flex;align-items:center;justify-content:center;gap:3px;height:35px;min-width:32px;border-radius:8px;background:var(--line);font-weight:600}
+.editor-rating .bi-star-fill{font-size:10px;color:inherit}
+.editor-rating button:hover:not(:disabled),[data-undo]:hover{background:var(--glow)}
+.editor-rating button[aria-pressed=true]{background:var(--first);color:var(--ink)}
+.editor-row :disabled{opacity:.42;cursor:default}
+.export-bar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);padding:15px 8px;overflow-wrap:anywhere}
+#notice{color:var(--text)}
+#no-match{padding:32px;text-align:center}
+dialog{background:var(--surface);color:var(--text);width:min(94%,610px);padding:25px;border:1px solid var(--line);border-radius:22px}
+dialog::backdrop{background:#050a10b5;backdrop-filter:blur(7px)}
+dialog p{margin:14px 0}
+.game-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:14px}
+.game-form input:not([type=checkbox]),.game-form textarea{display:block;width:100%;margin-top:4px;background:var(--bg)}
+.wide{grid-column:1/-1}
+.game-form legend{font-size:14px;float:none}
+.game-form fieldset label{margin-right:16px}
+#preview{width:100px;justify-self:center;border-radius:12px}
+.paths{display:grid;gap:10px}
+@media(max-width:1080px){
+  .editor-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 215px;gap:14px}
+  .editor-labels{display:none}
+  .game-cell{grid-column:1/3}
+  .editor-row label span,.editor-rating>span{display:block;margin-bottom:6px}
+  .editor-rating{grid-area:2/3}
+  [data-undo]{grid-area:1/3;justify-self:end}
+  .editor-row label:last-of-type{grid-column:1/3}
+}
+@media(max-width:680px){
+  .editor-toolbar .search,.profiles{width:100%}
+  .editor-row{grid-template-columns:repeat(2,minmax(0,1fr));padding:15px}
+  .game-cell{grid-row:1;padding-right:40px}
+  .editor-rating{grid-area:3/1/4/3}
+  [data-undo]{grid-area:1/2;z-index:1}
+  .editor-rating button{flex:1}
+  .editor-actions button{padding:10px;font-size:14px}
+  .export-bar span:last-child{display:none}
+  .game-form{grid-template-columns:minmax(0,1fr)}
+  dialog{padding:18px}
+}

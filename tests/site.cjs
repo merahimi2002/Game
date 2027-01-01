@@ -146,6 +146,48 @@ async function test(){
     if(process.env.DETAIL_PREVIEW)await p.screenshot({path:'details-mobile.png',fullPage:true});
   }
  }
+ await p.unroute('**/db/games.json');
+ const original=JSON.parse(fs.readFileSync('db/games.json'));
+ const requests=[];
+ p.on('request',r=>requests.push([r.method(),r.url()]));
+ await p.goto(url+'admin.html?user=ebi');
+ const row=p.locator('[data-id="gow"]');
+ await row.waitFor();
+ assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+ await p.setViewportSize({width:1380,height:900});
+ if(process.env.EDITOR_PREVIEW){
+   await p.waitForTimeout(600);
+   await p.screenshot({path:'editor-preview.png'});
+ }
+ const download=async()=>{
+   const pending=p.waitForEvent('download');
+   await p.click('#export');
+   const file=await pending;
+   assert.match(file.suggestedFilename(),/^games-export-.*[.]json$/);
+   return JSON.parse(fs.readFileSync(await file.path()));
+ };
+ assert.deepEqual(await download(),original);
+ await row.locator('[data-field=status]').selectOption('Completed');
+ await row.locator('[data-field=finishedAt]').fill('2025-03-21');
+ await row.locator('[data-rating=Good]').click();
+ await p.click('[data-profile=dobby]');
+ const exported=await download();
+ const expected=structuredClone(original);
+ Object.assign(expected.library.find(r=>r.userId==='ebi'&&r.gameId==='gow'),{status:'Completed',rating:'Good',finishedAt:'2025-03-21'});
+ assert.deepEqual(exported,expected);
+ await p.click('[data-profile=ebi]');
+ await row.locator('[data-undo]').click();
+ assert.deepEqual(await download(),original);
+ await p.click('#add-game');
+ await p.fill('input[name=title]','Sample title');
+ await p.fill('input[name=genres]','Action, Adventure');
+ await p.click('dialog [type=submit]');
+ await p.selectOption('[data-id=sample-title] [data-field=status]','Playing');
+ const added=await download();
+ assert.equal(added.games.length,original.games.length+1);
+ assert.equal(added.library.at(-1).gameId,'sample-title');
+ assert.deepEqual(JSON.parse(fs.readFileSync('db/games.json')),original);
+ assert(requests.every(([method,path])=>method==='GET'&&(path.startsWith(url)||path.startsWith('blob:'))));
  assert.deepEqual(errors,[]);console.log('PASS');
  }finally{await b.close()}
 }
