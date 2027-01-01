@@ -36,7 +36,8 @@
 .editor-rating button i{pointer-events:none}
 .editor-rating button[data-rating=""]{font-size:14px;background:var(--line);margin-left:5px}
 .editor-rating button .bi-star-fill{color:color-mix(in srgb,var(--first) 78%,var(--text))}
-[data-undo]:hover{background:var(--glow)}
+.row-actions [data-undo]:enabled:hover{background:var(--glow)}
+.row-actions [data-undo]:disabled{opacity:.3;cursor:not-allowed}
 .editor-rating div:has(button:not([data-rating=""]):enabled:is(:hover,:focus-visible)) button:not([data-rating=""]) i:before{content:"\f588";color:var(--muted)}
 .editor-rating div button:not([data-rating=""]):enabled:is(:hover,:focus-visible) i:before,
 .editor-rating div button:has(~ button:not([data-rating=""]):enabled:is(:hover,:focus-visible)) i:before{content:"\f586"!important;color:var(--second)!important}

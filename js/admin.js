@@ -184,6 +184,22 @@ function renderEditor(){
     if(values.length>1)row.platforms=values;
     else delete row.platforms;
   }
+  function canUndo(game,row){
+    const original=games.get(game.id);
+    if(!original)return false;
+    if(Object.keys(gameChanges(game,original)).length>1)return true;
+    const saved=library.get(game.id);
+    if(!row||!saved)return row!==saved;
+    const platforms=platformsFor(saved);
+    return ['status','rating','finishedAt'].some(key=>(row[key]??null)!==(saved[key]??null))||
+      platforms.length!==platformsFor(row).length||platforms.some(p=>!platformsFor(row).includes(p));
+  }
+  function replaceGame(game){
+    const index=draft.games.findIndex(g=>g.id===game.id);
+    draft.games[index]=game;
+    const custom=draft.customGames.findIndex(g=>g.id===game.id);
+    if(custom>=0)draft.customGames[custom]=game;
+  }
   function rowMarkup(game){
     const row=records.get(game.id);
     const selected=selectedPlatforms(game);
@@ -202,7 +218,7 @@ function renderEditor(){
         <button type="button" class="date-control" data-field="finishedAt" aria-label="Finished: ${esc(row?.finishedAt||'Select date')}" aria-haspopup="dialog" ${row?.status==='Completed'?'':'disabled'}>
           ${icon('calendar3')}${esc(row?.finishedAt||'Select date')}
         </button></div>
-      <div class="row-actions"><button data-undo title="Restore original entry" aria-label="Restore original entry">${icon('arrow-counterclockwise')}</button>
+      <div class="row-actions"><button data-undo ${canUndo(game,row)?'':'disabled'} title="Restore original entry" aria-label="Restore original entry">${icon('arrow-counterclockwise')}</button>
         <button data-edit aria-label="Edit ${esc(game.title)}" title="Edit game">${icon('pencil-square')}</button>
         <button data-delete aria-label="Delete ${esc(game.title)}" title="Delete game">${icon('trash3')}</button></div>
     </div>`;
@@ -215,7 +231,12 @@ function renderEditor(){
       records.delete(id);
     }else{
       if(previous)draft.library[draft.library.indexOf(previous)]=next;
-      else draft.library.push(next);
+      else if(library.has(id)){
+        // Reinsert an unassigned entry in its original profile order.
+        const order=new Map(db.library.map((entry,i)=>[entry.gameId,i]));
+        const index=draft.library.findIndex(entry=>(order.get(entry.gameId)??Infinity)>order.get(id));
+        draft.library.splice(index<0?draft.library.length:index,0,next);
+      }else draft.library.push(next);
       records.set(id,next);
     }
     notice.textContent=storeDraft();drawPage();
@@ -264,8 +285,10 @@ function renderEditor(){
       change(node,next,'[data-platform-choice="'+value+'"]');
     }else if(button.dataset.field==='finishedAt'){
       openCalendar(records.get(id).finishedAt,value=>change(node,{...records.get(id),finishedAt:value},'[data-field=finishedAt]'));
-    }else if(button.hasAttribute('data-undo'))change(node,structuredClone(library.get(id)),'[data-undo]');
-    else change(node,{...records.get(id),rating:button.dataset.rating||null},'[data-rating="'+button.dataset.rating+'"]');
+    }else if(button.hasAttribute('data-undo')){
+      replaceGame(structuredClone(games.get(id)));
+      change(node,structuredClone(library.get(id)),'[data-edit]');
+    }else change(node,{...records.get(id),rating:button.dataset.rating||null},'[data-rating="'+button.dataset.rating+'"]');
   };
   $('input[type=search]').oninput=filter;
   main.querySelectorAll('.filters .picker').forEach(el=>bindPicker(el,filter));
@@ -294,9 +317,7 @@ function renderEditor(){
       game.platforms=editing.platforms;
     }
     if(editing){
-      draft.games[draft.games.indexOf(editing)]=game;
-      const index=draft.customGames.findIndex(g=>g.id===game.id);
-      if(index>=0)draft.customGames[index]=game;
+      replaceGame(game);
       notice.textContent=storeDraft();
       drawPage();
       entries.querySelector(`[data-id="${game.id}"] [data-edit]`)?.focus({preventScroll:true});
