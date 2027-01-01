@@ -7,6 +7,10 @@ const sizes=[1,5,10,20,50];
 let pageSize=10;
 function exportData(id,source=draft){
   const file={userId:id,library:source.library.map(({userId,...entry})=>entry)};
+  const originals=new Map(sharedCatalog.games.map(g=>[g.id,g]));
+  const edits=source.games.filter(g=>originals.has(g.id))
+    .map(g=>gameChanges(g,originals.get(g.id))).filter(edit=>Object.keys(edit).length>1);
+  if(edits.length)file.editedGames=edits;
   if(source.customGames.length)file.customGames=source.customGames;
   if(source.hiddenGames.length)file.hiddenGames=source.hiddenGames;
   return file;
@@ -190,6 +194,7 @@ function renderEditor(){
           ${icon('calendar3')}${esc(row?.finishedAt||'Select date')}
         </button></div>
       <div class="row-actions"><button data-undo title="Restore original entry" aria-label="Restore original entry">${icon('arrow-counterclockwise')}</button>
+        <button data-edit aria-label="Edit ${esc(game.title)}" title="Edit game">${icon('pencil-square')}</button>
         <button data-delete aria-label="Delete ${esc(game.title)}" title="Delete game">${icon('trash3')}</button></div>
     </div>`;
   }
@@ -224,6 +229,7 @@ function renderEditor(){
     if(!button||button.closest('.picker'))return;
     const node=button.closest('[data-id]');
     const id=node.dataset.id;
+    if(button.hasAttribute('data-edit'))return openGameForm(draft.games.find(g=>g.id===id));
     if(button.hasAttribute('data-delete')){
       const dialog=$('#delete-game');
       dialog.querySelector('p').textContent=`Remove “${draft.games.find(g=>g.id===id).title}” from ${user.name}’s draft and export? Other profiles will keep their copies.`;
@@ -269,7 +275,16 @@ function renderEditor(){
     }catch(error){notice.textContent=error.message}
   };
   $('#export').onclick=()=>download(user.id);
-  bindNewGame(game=>{
+  const openGameForm=bindGameForm((game,editing)=>{
+    if(editing){
+      draft.games[draft.games.indexOf(editing)]=game;
+      const index=draft.customGames.findIndex(g=>g.id===game.id);
+      if(index>=0)draft.customGames[index]=game;
+      notice.textContent=storeDraft();
+      drawPage();
+      entries.querySelector(`[data-id="${game.id}"] [data-edit]`)?.focus({preventScroll:true});
+      return;
+    }
     draft.games.unshift(game);
     draft.customGames.unshift(game);
     resetFilters();
@@ -364,13 +379,29 @@ function newGameDialog(){
     <button class="cta" type="submit">${icon('plus-lg')} Add to draft</button>
   </form></dialog>`;
 }
-function bindNewGame(onAdd){
+function bindGameForm(onSave){
   const dialog=$('#new-game'),form=dialog.querySelector('form');
-  $('#add-game').onclick=()=>dialog.showModal();
+  let editing=null;
+  function open(game=null){
+    editing=game;
+    form.reset();
+    form.oninput();
+    $('#add-title').textContent=game?'Edit game':'Add game';
+    form.querySelector('[type=submit]').innerHTML=game?icon('check2')+' Save to draft':icon('plus-lg')+' Add to draft';
+    el('id').readOnly=!!game;
+    delete el('id').dataset.manual;
+    if(game){
+      for(const key of ['title','id','developer','year','description'])el(key).value=game[key]??'';
+      el('genres').value=game.genres.join(', ');
+      form.querySelectorAll('[name=platform]').forEach(input=>input.checked=game.platforms.includes(input.value));
+    }
+    dialog.showModal();
+  }
+  $('#add-game').onclick=()=>open();
   dialog.querySelector('.dialog-title button').onclick=()=>dialog.close();
   const el=name=>form.elements.namedItem(name);
   el('title').oninput=()=>{
-    if(!el('id').dataset.manual)el('id').value=el('title').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    if(!editing&&!el('id').dataset.manual)el('id').value=el('title').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   };
   el('id').oninput=()=>el('id').dataset.manual=el('id').value?'yes':'';
   const years=$('#release-years'),year=el('year'),grid=years.querySelector('.year-grid');
@@ -417,14 +448,16 @@ function bindNewGame(onAdd){
       return fail('Required fields: '+missing.join(', ')+'.');
     }
     if(!/^[a-zA-Z0-9_-]+$/.test(game.id))return fail('Use letters, numbers, hyphens and underscores in the ID.');
-    if(retired.has(game.id)||draft.hiddenGames.includes(game.id)||draft.games.some(g=>g.id===game.id))return fail('This ID is reserved. Choose a different ID.');
-    game.cover='Image/default-game.svg';
-    game.background=null;
-    dialog.close();form.reset();
-    delete el('id').dataset.manual;
-    $('#form-message').textContent='';
-    onAdd(game);
+    if(editing)game.id=editing.id;
+    else{
+      if(retired.has(game.id)||draft.hiddenGames.includes(game.id)||draft.games.some(g=>g.id===game.id))return fail('This ID is reserved. Choose a different ID.');
+      game.cover='Image/default-game.svg';
+      game.background=null;
+    }
+    dialog.close();
+    onSave({...editing,...game},editing);
   };
+  return open;
 }
 
 // Calendar days are local Gregorian dates, independent of UTC offsets.

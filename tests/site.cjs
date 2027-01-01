@@ -300,6 +300,19 @@ async function test(){
  assert.equal(await detail.locator('.record .bi-star-fill').count(),2);
  await row.locator('[data-undo]').click();
  assert.deepEqual(await download(),profile('ebi'));
+ await row.locator('[data-edit]').click();
+ assert.equal(await p.inputValue('#new-game [name=title]'),'God of War');
+ await p.fill('#new-game [name=title]','Edited title');
+ await p.click('#new-game [type=submit]');
+ await p.reload();await row.waitFor();
+ assert.equal(await row.locator('strong').textContent(),'Edited title');
+ assert.deepEqual((await download()).editedGames,[{id:'gow',title:'Edited title'}]);
+ await detail.reload();await detail.waitForSelector('h1');
+ assert.equal(await detail.textContent('h1'),'Edited title');
+ assert.equal(await otherTab.textContent('h1'),'God of War');
+ await p.click('#reset-draft');await p.click('#confirm-reset');
+ await row.waitFor();
+ assert.equal(await row.locator('strong').textContent(),'God of War');
  await p.click('#add-game');
  await p.click('#new-game [type=submit]');
  assert(await p.locator('#new-game [aria-invalid=true]').count());
@@ -314,7 +327,11 @@ async function test(){
  await p.reload();
  await p.waitForSelector('[data-id=sample-title]');
  await home.waitForSelector('.tile a[href*="id=sample-title"]');
+ await p.click('[data-id=sample-title] [data-edit]');
+ await p.fill('#new-game [name=title]','Updated sample');
+ await p.click('#new-game [type=submit]');
  const added=await download();
+ assert.equal(added.customGames[0].title,'Updated sample');
  await p.evaluate(()=>{
    const key='games:editor:'+location.pathname+':ebi';
    const saved=JSON.parse(localStorage.getItem(key));

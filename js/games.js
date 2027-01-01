@@ -67,7 +67,7 @@ function header(){
       ${avatar(user)} <span class="profile-name">${esc(user.name)}</span>
       <small class="draft-badge" title="Local preview · Not published" hidden>Draft</small> ${icon('chevron-down')}</summary>
     <section class="menu"><strong>Profiles</strong>${db.users.map(u=>`<button data-user="${u.id}">${avatar(u)} ${esc(u.name)} ${user===u?icon('check2'):''}</button>`).join('')}
-    <a class="profile-admin" href="admin.html" ${page==='admin'?'aria-current="page"':''}>${icon('sliders')} Admin ${icon('chevron-right')}</a>
+    <a class="profile-admin" href="admin.html" ${page==='admin'?'aria-current="page"':''}>Admin ${icon('chevron-right')}</a>
     </section></details></div></nav>`;
   updateDraftBadge();
   $('#mode').onclick=()=>{theme.mode=theme.mode==='dark'?'light':'dark';applyTheme();header();$('#mode').focus()};
@@ -474,6 +474,14 @@ let activeDraft=null, expiryTimer;
 const platformsFor=row=>row?.platforms??(row?[row.platform]:[]);
 const retired=new Set(['destiny','playroom']);
 let sharedCatalog;
+const editableFields=['title','developer','year','description','genres','platforms'];
+function gameChanges(game,original){
+  const changes={id:game.id};
+  for(const field of editableFields){
+    if(JSON.stringify(game[field])!==JSON.stringify(original[field]))changes[field]=game[field];
+  }
+  return changes;
+}
 function visibleSeries(hidden){
   return sharedCatalog.series.map(s=>({...s,order:s.order.filter(id=>!hidden.includes(id))})).filter(s=>s.order.length);
 }
@@ -482,12 +490,22 @@ function profileDraft(id,file){
   if(!original||file?.userId!==id||!Array.isArray(file.library)||!Array.isArray(file.customGames??[]))
     throw Error('Choose a profile JSON with a valid userId and library.');
   const customGames=file.customGames??[];
-  for(const g of customGames){
+  const edits=file.editedGames??[];
+  if(!Array.isArray(edits))throw Error('Expected a list of edited games.');
+  const overrides=new Map();
+  for(const edit of edits){
+    const base=original.games.find(g=>g.id===edit?.id);
+    if(!base||overrides.has(edit.id))throw Error('Unknown or repeated edited game.');
+    const game={...base};
+    for(const key of editableFields)if(Object.hasOwn(edit,key))game[key]=edit[key];
+    overrides.set(game.id,game);
+  }
+  for(const g of [...customGames,...overrides.values()]){
     if(!g || typeof g.title!=='string'||!g.title.trim()||!Array.isArray(g.genres)||
        !g.genres.every(v=>typeof v==='string')||!Array.isArray(g.platforms)||
        [g.cover,g.background].some(v=>v!=null && v!=='' && !path(v))||
        [g.developer,g.description].some(v=>v!=null && typeof v!=='string')||
-       (g.year!=null && !Number.isInteger(g.year)))throw Error('Check the custom game details and local image paths.');
+       (g.year!=null && !Number.isInteger(g.year)))throw Error('Check the game details and local image paths.');
   }
   const rows=file.library.map((row,index)=>{
     if(!row||typeof row.gameId!=='string'||(row.userId!==undefined&&row.userId!==id)||
@@ -499,7 +517,7 @@ function profileDraft(id,file){
   if(!Array.isArray(hiddenGames)||hiddenGames.some(key=>!original.games.some(g=>g.id===key))||
      customGames.some(g=>hiddenGames.includes(g.id)||retired.has(g.id)))throw Error('Check deleted game IDs.');
   const data={...original,customGames,hiddenGames,series:visibleSeries(hiddenGames),
-    games:[...customGames,...original.games.filter(g=>!hiddenGames.includes(g.id))],
+    games:[...customGames,...original.games.filter(g=>!hiddenGames.includes(g.id)).map(g=>overrides.get(g.id)??g)],
     library:rows.filter(row=>!retired.has(row.gameId))};
   validate(data);
   return data;

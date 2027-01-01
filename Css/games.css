@@ -527,7 +527,6 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 }
 
 .menu .profile-admin{gap:10px;font-weight:700;border-radius:16px;background:linear-gradient(120deg,var(--glow),var(--line));border-color:color-mix(in srgb,var(--first) 32%,transparent)}
-.profile-admin .bi-sliders{display:grid;place-items:center;background:var(--blend);color:var(--ink);width:32px;height:32px;border-radius:10px}
 .menu .profile-admin:hover,.menu .profile-admin[aria-current]{background:var(--blend)}
 .menu input[type=color]{border-radius:12px;overflow:hidden;padding:0;cursor:pointer}
 .menu input[type=color]::-webkit-color-swatch-wrapper{padding:0}
