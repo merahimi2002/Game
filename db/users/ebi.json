@@ -98,6 +98,146 @@
       "status": "Not Started",
       "rating": null,
       "finishedAt": null
+    },
+    {
+      "gameId": "ragnarok",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "sparta",
+      "platform": "PS5",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "rev2",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "re3",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "re4classic",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "re5",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "re6",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "re7",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "asylum",
+      "platform": "PC",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "knight",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "mk1",
+      "platform": "PS5",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "last2",
+      "platform": "PS5",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "dmc3",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "dmc4",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "dmc5",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "takes2",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "astro",
+      "platform": "PS5",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "injustice2",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "injustice",
+      "platform": "PS4",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "witcher3",
+      "platform": "PS5",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
     }
   ]
 }

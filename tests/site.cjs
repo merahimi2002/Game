@@ -31,8 +31,10 @@ async function test(){
  assert(await p.locator('[data-user=ebi] .bi-check2').count());
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
- assert.equal(await p.locator('.series-toggle').count(),data.games.length);
- for(const game of data.games){
+ const grouped=data.series.flatMap(s=>s.order);
+ assert.equal(await p.locator('.series-toggle').count(),grouped.length);
+ assert.equal(await p.locator('.labels .s4').count(),20);
+ for(const game of data.games.filter(g=>grouped.includes(g.id))){
    const panel=p.locator('#series-'+game.id);
    assert.equal(await panel.locator('[aria-current] span').textContent(),game.title);
    const years=(await panel.locator('time').allTextContents()).map(Number);
@@ -74,6 +76,11 @@ async function test(){
    assert.equal(new Set(icons).size,icons.length);
  }
  await p.click('#Status');
+ await p.click('#Status-list [value=Download]');
+ assert.equal(await p.locator('.tile').count(),20);
+ await p.click('#Status');
+ await p.click('#Status-list [value=""]');
+ await p.click('#Status');
  await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');
  assert.equal(await p.$eval('#Status',el=>el.value),'Playing');
  assert.equal(await p.locator('#Status .bi-play-circle').count(),1);
@@ -94,18 +101,18 @@ async function test(){
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
  await p.keyboard.press('Escape');
  await p.setViewportSize({width:1380,height:920});
- await p.fill('[type=search]','resident evil');assert.equal(await p.locator('.tile').count(),2);
+ await p.fill('[type=search]','resident evil');assert.equal(await p.locator('.tile').count(),8);
  const tile=p.locator('.tile').first(), before=await tile.boundingBox();
  await p.locator('.series-toggle').first().click();
  await p.waitForTimeout(450);
  assert.equal((await tile.boundingBox()).height,before.height);
  await p.locator('.series a').first().click();await p.waitForSelector('.about');
  assert.equal(await p.locator('.game-crumbs [aria-current]').textContent(),await p.textContent('h1'));
- assert.equal(await p.locator('.related-card').count(),1);
+ assert.equal(await p.locator('.related-card').count(),7);
  const firstId=new URL(p.url()).searchParams.get('id');
- const other=firstId==='re4'?'re2':'re4';
- assert.equal(await p.locator('.related-card img').getAttribute('src'),data.games.find(g=>g.id===other).cover);
- await p.locator('.related-card').click();
+ const other=firstId==='re4classic'?'re5':'re4classic';
+ assert.equal(await p.locator('.related-card img').first().getAttribute('src'),data.games.find(g=>g.id===other).cover);
+ await p.locator('.related-card').first().click();
  await p.waitForSelector('.record');
  assert.equal(new URL(p.url()).searchParams.get('id'),other);
  assert.equal(new URL(p.url()).searchParams.get('user'),'ebi');
@@ -117,10 +124,11 @@ async function test(){
  await p.waitForSelector('.about');
  assert.equal(await p.locator('.release-list [aria-current] span').textContent(),'God of War');
  assert((await p.textContent('.release-list')).includes('God of War Ragnarök'));
- assert.equal(await p.locator('.related-card').count(),0);
+ assert.equal(await p.locator('.related-card').count(),2);
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
  assert.equal(await p.locator('.crumbs a').textContent(),' Home');
+ assert.equal(await p.locator('.numbers article:has-text("Download") strong').textContent(),'20');
  const finished=data.library.filter(r=>r.userId==='ebi'&&r.status==='Completed'&&r.finishedAt);
  const points=()=>p.locator('.plot .point').allTextContents();
  assert.equal(Number((await points()).at(-1)),finished.length);
@@ -207,13 +215,13 @@ async function test(){
  const setSize=n=>choose(p.locator('.size-picker'),'rows',String(n));
  for(const n of [5,20,50,1]){
    await setSize(n);
-   assert.equal(await p.locator('#entries .editor-row').count(),Math.min(n,14));
+   assert.equal(await p.locator('#entries .editor-row').count(),Math.min(n,data.games.length));
  }
  await p.click('[aria-label="Last page"]');
- assert.equal(await p.textContent('.editor-pages [aria-current]'),'14');
+ assert.equal(await p.textContent('.editor-pages [aria-current]'),String(data.games.length));
  await p.click('[aria-label="Previous page"]');
  await p.click('[aria-label="Previous page"]');
- assert.deepEqual(await p.locator('[data-page-number]').allTextContents(),['11','12','13']);
+ assert.deepEqual(await p.locator('[data-page-number]').allTextContents(),[3,2,1].map(i=>String(data.games.length-i)));
  assert.equal(await p.locator('.editor-pages span').count(),2);
  await p.setViewportSize({width:375,height:810});
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
@@ -224,7 +232,7 @@ async function test(){
  await row.locator('[data-platform-choice=PC]').click();
  assert.equal(await row.locator('[data-platform-choice][aria-pressed=true]').count(),2);
  await p.click('[data-page-number="2"]');
- assert.equal(await p.locator('#entries .editor-row').count(),4);
+ assert.equal(await p.locator('#entries .editor-row').count(),10);
  await p.click('[data-page-number="1"]');
  assert.equal(await row.locator('[data-platform-choice][aria-pressed=true]').count(),2);
  await row.locator('[data-undo]').click();

@@ -70,6 +70,7 @@ option{background:var(--surface)}
 .s0{--accent:var(--second)}
 .s1{--accent:var(--first)}
 .s2{--accent:color-mix(in srgb,var(--first) 50%,var(--second))}
+.s4{--accent:color-mix(in srgb,var(--first) 45%,var(--second))}
 .s3{--accent:color-mix(in srgb,var(--second) 65%,white)}
 .badge-status{
   color:color-mix(in srgb,var(--accent) 68%,white);
@@ -331,6 +332,7 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 /* Stats */
 [data-page="stats"] main{
   --chart-0:var(--second);
+  --chart-4:color-mix(in srgb,var(--second) 38%,var(--text));
   --chart-1:var(--first);
   --chart-2:color-mix(in srgb,var(--second) 50%,#10171a);
   --chart-3:color-mix(in srgb,var(--first) 45%,#635863);
@@ -344,7 +346,7 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 .stats-title h1{font-size:clamp(32px,4vw,52px);margin:14px 0 24px}
 .stats-title>span{background:var(--line);padding:5px 16px 5px 5px;border-radius:30px;font-weight:600}
 .numbers,.charts,.chart-column,.legend,.score-list,.genre-list{display:grid;gap:18px}
-.numbers{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:18px}
+.numbers{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:18px}
 .numbers .panel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:18px 21px}
 .numbers i{grid-area:1/2/3/3;background:var(--glow);border-radius:14px;display:grid;place-items:center;width:46px;height:46px;font-size:22px}
 .numbers span,.chart-head small,.donut div{color:var(--muted)}
@@ -384,6 +386,7 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 .score-list .card-stars i{color:color-mix(in srgb,var(--first) 70%,var(--text))}
 .score-list .bi-star{opacity:.52}
 [data-theme=light] .score-list .card-stars i{color:color-mix(in srgb,var(--second) 44%,#111)}
+@media(min-width:681px) and (max-width:1250px){.numbers{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1050px){
   .numbers .panel{padding:14px;font-size:14px}
   .numbers i{width:32px;height:32px;font-size:17px}
@@ -401,7 +404,7 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 }
 @media(max-width:680px){
   .numbers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
-  .numbers .panel:first-child{grid-column:1/-1}
+
   .numbers .panel{display:grid;grid-template-columns:1fr auto}
   .numbers strong{font-size:26px}
   .stats-title>span{font-size:13px;padding-right:10px;gap:6px}

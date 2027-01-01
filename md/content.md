@@ -26,3 +26,17 @@ gow 1593500، elden 1245620، rdr 1174180، spider 1817070، re4 2050650، arkha
 - [Uncharted 4](https://upload.wikimedia.org/wikipedia/en/1/1a/Uncharted_4_box_artwork.jpg)
 
 تصویر بعضی بازی‌ها متعلق به نسخه دیگر همان عنوان است. اطلاعات Black Ops بر اساس نسخه اصلی ۲۰۱۰ است و Resident Evil 4 نسخه ۲۰۲۳ فرض شده است.
+
+## بازی‌های اضافه‌شده
+
+نسخه اصلی [Resident Evil 4](https://store.playstation.com/en-us/product/UP0102-CUSA04885_00-BH4HD00000000001) و بازسازی ۲۰۲۳ دو رکورد جدا دارند. سال نسخه‌های قدیمی به انتشار اصلی اشاره دارد. برخی روی PS4 در مجموعه‌هایی مانند [Devil May Cry HD Collection](https://store.playstation.com/en-us/concept/232009/) و Return to Arkham عرضه شده‌اند. [ASTRO BOT](https://www.playstation.com/en-us/games/astro-bot/) بازی ۲۰۲۴ است و [The Witcher 3](https://www.thewitcher.com/us/en/news/46552/the-witcher-3-wild-hunt-gets-a-free-next-gen-update-on-december-14th) به نسخه نسل جدید اشاره دارد.
+
+شناسه‌های تصاویر Steam با الگوی بالا، شامل برخی تصاویر نسخه‌های ویژه همان بازی:
+
+ragnarok:2322010 rev2:287290 re3:952060 re4classic:254700 re5:21690 re6:221040 re7:418370 asylum:35140 knight:208650 mk1:1971870 last2:2531310 dmc3:6550 dmc4:45700 dmc5:601150 takes2:1426210 injustice2:627270 injustice:242700 witcher3:292030
+
+کاورها و نماهای بازی از ویکی‌مدیا، با حقوق متعلق به صاحبان آثار:
+
+- [ASTRO BOT](https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg) · [نما](https://upload.wikimedia.org/wikipedia/en/a/ad/Astro_Bot_Ensemble.png)
+- [Sons of Sparta](https://upload.wikimedia.org/wikipedia/en/f/fd/God_of_War_Sons_of_Sparta.webp) · [نما](https://upload.wikimedia.org/wikipedia/en/d/d8/God_of_War_Sons_of_Sparta_gameplay.jpg)
+- [Injustice](https://upload.wikimedia.org/wikipedia/en/f/f8/Injustice_Gods_Among_Us_Cover_Art.jpg) · [نما](https://upload.wikimedia.org/wikipedia/en/2/2f/Injustice_screenshot.png)

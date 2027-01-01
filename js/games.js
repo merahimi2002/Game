@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const main = $('main'), page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
-const statuses = ['Playing','Completed','Not Started','Dropped'];
+const statuses = ['Playing','Completed','Not Started','Dropped','Download'];
 const ratings = ['Excellent','Good','Average','Fair','Poor'];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -234,7 +234,7 @@ function banner(){
   schedule();
 }
 const filterIcons={
-  Status:['collection','play-circle','check2-circle','hourglass-split','stop-circle','person-dash'],
+  Status:['collection','play-circle','check2-circle','hourglass-split','stop-circle','download','person-dash'],
   Rating:['stars','trophy','hand-thumbs-up','dash-circle','emoji-frown','hand-thumbs-down']
 };
 function optionIcon(name,value,index){
@@ -441,7 +441,7 @@ function stats(){
   const scores=counts(rated.map(r=>r.rating));
   const share=n=>100*n/(rows.length||1);
   const percent=Math.round(share(groups[1]));
-  const hue=i=>`var(--chart-${i%4})`;
+  const hue=i=>`var(--chart-${i%5})`;
   let offset=0;
   const arcs=groups.map((n,i)=>{
     const start=offset;
@@ -452,7 +452,7 @@ function stats(){
   main.innerHTML=`<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${icon('house-door')} Home</a>${icon('chevron-right')}<span aria-current="page">Stats</span></nav>
     <div class="stats-title"><h1>Gaming stats</h1><span>${avatar(user)} ${esc(user.name)}</span></div>
     <section class="numbers" aria-label="Library totals">${['Total games',...statuses].map((s,i)=>`<article class="panel">
-      ${icon(['collection','play-circle','check-circle','clock','pause-circle'][i])}<span>${s}</span><strong>${i?groups[i-1]:rows.length}</strong></article>`).join('')}</section>
+      ${icon(['collection','play-circle','check-circle','clock','pause-circle','download'][i])}<span>${s}</span><strong>${i?groups[i-1]:rows.length}</strong></article>`).join('')}</section>
     ${rows.length?'':'<p class="empty">No games assigned to this profile yet.</p>'}
     <section class="charts" aria-label="Charts">
       <div class="chart-column">
@@ -554,6 +554,16 @@ function readDraft(id){
       return null;
     }
     const data=profileDraft(id,saved.file);
+    // Keep edits and explicit removals when the published profile gains games.
+    if(saved.base){
+      const previous=JSON.parse(saved.base);
+      const known=new Set([...previous.library,...data.library].map(row=>row.gameId));
+      for(const row of profileData.get(id).library){
+        if(!known.has(row.gameId)&&!data.hiddenGames.includes(row.gameId)&&!previous.hiddenGames?.includes(row.gameId)){
+          data.library.push({...row});
+        }
+      }
+    }
     return {raw,data,expires:saved.expires,base:saved.base};
   }catch{return {invalid:true}}
 }

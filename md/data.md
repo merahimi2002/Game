@@ -21,7 +21,7 @@
 ```
 
 - هر gameId باید به یک بازی در کاتالوگ اشاره کند و در هر فایل کاربر یکتا باشد. نبود رکورد به معنی Unassigned است.
-- وضعیت‌های مجاز Playing، Completed، Not Started و Dropped هستند.
+- وضعیت‌های مجاز Playing، Completed، Not Started، Dropped و Download هستند.
 - امتیاز Excellent، Good، Average، Fair و Poor به ترتیب معادل ۵، ۴، ۳، ۲ و ۱ ستاره است. برای امتیاز نامشخص null بگذارید.
 - تاریخ پایان به شکل میلادی YYYY-MM-DD یا null است.
 - برای افزودن پروفایل، یک عضو با id یکتا، name و avatar اختیاری به users کاتالوگ اضافه کنید. یک فایل همنام id در db/users با userId یکسان و library خالی بسازید.
