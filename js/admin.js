@@ -2,27 +2,81 @@
 
 // The editor has no write endpoint. Only its private copy is editable.
 let draft;
-const drafts=new Map(),downloads=new Map();
-function exportData(id){
-  const {library,customGames}=drafts.get(id);
-  const file={userId:id,library:library.map(({userId,...entry})=>entry)};
-  if(customGames.length)file.customGames=customGames;
+const draftTTL=24*60*60*1000;
+const draftKey=id=>'games:editor:'+location.pathname+':'+id;
+const memoryOnly=new Map();
+const sizes=[1,5,10,20,50];
+let pageSize=10;
+function exportData(id,source=draft){
+  const file={userId:id,library:source.library.map(({userId,...entry})=>entry)};
+  if(source.customGames.length)file.customGames=source.customGames;
   return file;
 }
-const snapshot=id=>JSON.stringify(exportData(id));
-const pending=()=>[...drafts.keys()].filter(id=>snapshot(id)!==downloads.get(id));
-window.addEventListener('beforeunload',event=>{
-  if(draft && pending().length){
-    event.preventDefault();
-    event.returnValue=true;
+// localStorage has no native expiry. Check timestamps before restoring and
+// recheck the stored timestamp before a timer removes an older draft.
+const expiryTimers=new Map();
+function scheduleExpiry(id){
+  clearTimeout(expiryTimers.get(id));
+  expiryTimers.delete(id);
+  try{
+    const saved=JSON.parse(localStorage.getItem(draftKey(id)));
+    if(!saved)return;
+    const remaining=saved.expires-Date.now();
+    if(!(remaining>0)){localStorage.removeItem(draftKey(id));return}
+    expiryTimers.set(id,setTimeout(()=>scheduleExpiry(id),Math.min(remaining,draftTTL)));
+  }catch{}
+}
+function clearDraft(id){
+  memoryOnly.delete(id);
+  localStorage.removeItem(draftKey(id));
+}
+function storeDraft(){
+  const id=user.id;
+  const file=exportData(id);
+  const base=JSON.stringify(exportData(id,db));
+  const saved={file,base,expires:Date.now()+draftTTL};
+  try{
+    if(JSON.stringify(file)===base)clearDraft(id);
+    else localStorage.setItem(draftKey(id),JSON.stringify(saved));
+    scheduleExpiry(id);
+    memoryOnly.delete(id);
+    return '';
+  }catch{
+    memoryOnly.set(id,saved);
+    return 'Browser storage unavailable. Export before leaving.';
   }
+}
+function restoreDraft(){
+  draft=structuredClone(db);
+  const id=user.id;
+  try{
+    const saved=memoryOnly.get(id)||JSON.parse(localStorage.getItem(draftKey(id)));
+    if(!saved)return '';
+    if(!Number.isFinite(saved.expires)||saved.expires<=Date.now()){
+      clearDraft(id);
+      return '';
+    }
+    const {file}=saved;
+    if(file.userId!==id||!Array.isArray(file.library)||!Array.isArray(file.customGames??[]))throw Error();
+    const shared=db.games.slice(db.customGames.length);
+    const customGames=file.customGames??[];
+    const candidate={...draft,customGames,games:[...customGames,...shared],
+      library:file.library.map(row=>({...row,userId:id}))};
+    validate(candidate);
+    draft=candidate;
+    if(memoryOnly.has(id))return 'Browser storage unavailable. Export before leaving.';
+    if(saved.base!==JSON.stringify(exportData(id,db)))return 'The source JSON changed. Review this draft or reset to the current file.';
+    return '';
+  }catch{return 'Could not restore a local draft. Showing the original JSON.'}
+}
+window.addEventListener('beforeunload',event=>{
+  if(memoryOnly.size){event.preventDefault();event.returnValue=true}
 });
 
-const pageSize=10;
 function rowPicker(id,name,values,current,disabled=false){
   const field=name.toLowerCase();
   const listId=`choices-${field}-${id}`;
-  const symbol=v=>icon(optionIcon(name,v,values.indexOf(v)+1));
+  const symbol=v=>icon(name==='Rows'?'list-ol':optionIcon(name,v,values.indexOf(v)+1));
   return `<div class="editor-field"><span>${name}</span><div class="picker">
     <button type="button" data-field="${field}" value="${esc(current)}" aria-label="${name}: ${esc(current)}"
       aria-expanded="false" aria-haspopup="listbox" aria-controls="${listId}" ${disabled?'disabled':''}>
@@ -36,17 +90,14 @@ function rowPicker(id,name,values,current,disabled=false){
 }
 
 function renderEditor(){
-  if(!drafts.has(user.id)){
-    drafts.set(user.id,structuredClone(db));
-    downloads.set(user.id,snapshot(user.id));
-  }
-  draft=drafts.get(user.id);
+  db.users.forEach(u=>scheduleExpiry(u.id));
+  const storageMessage=restoreDraft();
   document.title='Library editor · Games';
   const records=new Map(draft.library.filter(row=>row.userId===user.id).map(row=>[row.gameId,row]));
   main.innerHTML=`<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${icon('house-door')} Home</a>${icon('chevron-right')}<span aria-current="page">Admin</span></nav>
     <div class="editor-title">
-      <div><h1>Library editor</h1><p>Edits stay in this tab. Export a copy before closing. The live library stays unchanged.</p></div>
-      <div class="editor-actions"><button id="add-game">${icon('plus-lg')} Add game</button>
+      <div><h1>Library editor</h1><p>Drafts stay in this browser for 24 hours after your last edit. Export to keep a copy.</p></div>
+      <div class="editor-actions"><button id="reset-draft">${icon('arrow-counterclockwise')} Reset</button><button id="add-game">${icon('plus-lg')} Add game</button>
         <button class="cta" id="export">${icon('download')} Export</button></div>
     </div>
     <div class="bar editor-toolbar">
@@ -58,18 +109,32 @@ function renderEditor(){
       <div id="entries"></div>
       <p id="no-match" hidden>No matches. <button type="button">Clear search & filters</button></p>
     </div>
-    <div class="editor-pages" role="navigation" aria-label="Game pages"></div>
+    <div class="page-tools">
+      <div class="editor-pages" role="navigation" aria-label="Game pages"></div>
+      <div class="size-picker"><span>Rows per page</span>${rowPicker('size','Rows',sizes,pageSize)}</div>
+    </div>
+    <dialog id="reset-confirm" aria-labelledby="reset-title">
+      <h2 id="reset-title">Reset ${esc(user.name)}’s draft?</h2>
+      <p>Discard edits and new games for this profile and restore the original JSON. Other profiles will stay unchanged.</p>
+      <div><button id="cancel-reset" autofocus>Cancel</button><button id="confirm-reset">Reset</button></div>
+    </dialog>
     <dialog id="calendar" aria-labelledby="calendar-title"></dialog>
-    <div class="export-bar"><span role="status" id="notice"></span><span>Profile file · db/users/${user.id}.json</span></div>
+    <p role="status" id="notice"></p>
     ${newGameDialog()}`;
   const entries=$('#entries');
   const notice=$('#notice');
-  function updateNotice(message=''){
-    const changes=pending();
-    const names=changes.join(', ');
-    notice.textContent=message+(changes.length?'Pending exports: '+names:'No pending changes');
-    $('#export').classList.toggle('pending',changes.includes(user.id));
-  }
+  notice.textContent=storageMessage;
+  const resetDialog=$('#reset-confirm');
+  $('#reset-draft').onclick=()=>resetDialog.showModal();
+  $('#cancel-reset').onclick=()=>resetDialog.close();
+  $('#confirm-reset').onclick=()=>{
+    resetDialog.close();
+    let warning='';
+    try{clearDraft(user.id)}catch{warning='Could not clear browser storage.'}
+    renderEditor();
+    if(warning)$('#notice').textContent=warning;
+    $('#reset-draft').focus({preventScroll:true});
+  };
   let currentPage=1;
   const pager=$('.editor-pages');
   function filter(){
@@ -93,19 +158,31 @@ function renderEditor(){
     $('#visible-count').textContent=count+' / '+draft.games.length;
     $('#no-match').hidden=!!count;
     pager.hidden=pages===1;
-    const numbers=Array.from({length:pages},(_,i)=>i+1).filter(n=>n===1||n===pages||Math.abs(currentPage-n)<=1);
-    pager.innerHTML=`<span aria-live="polite">${start+1}–${Math.min(start+pageSize,count)} of ${count}</span>
-      <div><button aria-label="Previous page" data-page-number="${currentPage-1}" ${currentPage===1?'disabled':''}>${icon('chevron-left')}</button>
-      ${numbers.map((n,i)=>`${n-numbers[i-1]>1?'<span>…</span>':''}<button data-page-number="${n}" ${n===currentPage?'aria-current="page"':''}>${n}</button>`).join('')}
-      <button aria-label="Next page" data-page-number="${currentPage+1}" ${currentPage===pages?'disabled':''}>${icon('chevron-right')}</button></div>`;
+    const numbers=[currentPage-1,currentPage,currentPage+1].filter(n=>n>=1&&n<=pages);
+    const arrow=(label,symbol,target,disabled)=>`<button type="button" aria-label="${label} page" title="${label} page" data-jump="${target}" ${disabled?'disabled':''}>${icon(symbol)}</button>`;
+    pager.innerHTML=`
+      ${arrow('First','chevron-double-left',1,currentPage===1)}
+      ${arrow('Previous','chevron-left',currentPage-1,currentPage===1)}
+      ${currentPage>2?'<span aria-hidden="true">…</span>':''}
+      ${numbers.map(n=>`<button data-page-number="${n}" aria-label="Page ${n}" ${n===currentPage?'aria-current="page"':''}>${n}</button>`).join('')}
+      ${currentPage<pages-1?'<span aria-hidden="true">…</span>':''}
+      ${arrow('Next','chevron-right',currentPage+1,currentPage===pages)}
+      ${arrow('Last','chevron-double-right',pages,currentPage===pages)}`;
   }
-  pager.onclick=e=>{
-    const button=e.target.closest('button');
-    if(!button||button.disabled)return;
-    currentPage=Number(button.dataset.pageNumber);
+  function goToPage(n){
+    currentPage=n;
     drawPage();
     $('.editor-toolbar').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
     entries.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  }
+  bindPicker($('.size-picker .picker'),()=>{
+    pageSize=Number($('.size-picker [data-field=rows]').value);
+    goToPage(1);
+  });
+  pager.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button||button.disabled)return;
+    goToPage(Number(button.dataset.pageNumber||button.dataset.jump));
   };
   function rowMarkup(game){
     const row=records.get(game.id);
@@ -137,7 +214,7 @@ function renderEditor(){
       else draft.library.push(next);
       records.set(id,next);
     }
-    drawPage();updateNotice();
+    notice.textContent=storeDraft();drawPage();
     entries.querySelector('[data-id="'+id+'"] '+field)?.focus({preventScroll:true});
   }
   function editField(button){
@@ -172,8 +249,7 @@ function renderEditor(){
       anchor.download=id+'-export-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
       anchor.click();
       setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
-      downloads.set(id,snapshot(id));
-      updateNotice('Download requested: '+anchor.download+' · ');
+      notice.textContent='Download requested: '+anchor.download;
     }catch(error){notice.textContent=error.message}
   };
   $('#export').onclick=()=>download(user.id);
@@ -181,10 +257,10 @@ function renderEditor(){
     draft.games.unshift(game);
     draft.customGames.unshift(game);
     resetFilters();
-    filter();updateNotice();
+    notice.textContent=storeDraft();filter();
     entries.firstElementChild.querySelector('[data-field=status]').focus();
   });
-  filter();updateNotice();
+  filter();
 }
 
 function newGameDialog(){

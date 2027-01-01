@@ -194,6 +194,22 @@ async function test(){
    await entry.locator('[role=option][value="'+value+'"]:visible').click();
  };
  assert.equal(await p.locator('#entries .editor-row').count(),10);
+ const setSize=n=>choose(p.locator('.size-picker'),'rows',String(n));
+ for(const n of [5,20,50,1]){
+   await setSize(n);
+   assert.equal(await p.locator('#entries .editor-row').count(),Math.min(n,16));
+ }
+ await p.click('[aria-label="Last page"]');
+ assert.equal(await p.textContent('.editor-pages [aria-current]'),'16');
+ await p.click('[aria-label="Previous page"]');
+ await p.click('[aria-label="Previous page"]');
+ assert.deepEqual(await p.locator('[data-page-number]').allTextContents(),['13','14','15']);
+ assert.equal(await p.locator('.editor-pages span').count(),2);
+ await p.setViewportSize({width:375,height:810});
+ assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+ await p.click('[aria-label="First page"]');
+ await p.setViewportSize({width:1380,height:900});
+ await setSize(10);
  await choose(row,'platform','PC');
  assert.equal(await row.locator('[data-field=platform] span').textContent(),'PC');
  await p.click('[data-page-number="2"]');
@@ -231,7 +247,15 @@ async function test(){
  await p.click('#Rating-list [value=""]');
  await switchUser('dobby');
  assert.deepEqual(await download('dobby'),profile('dobby'));
- assert((await p.textContent('#notice')).includes('Pending exports: ebi'));
+ assert(!(await p.textContent('#notice')).includes('Pending exports'));
+ await choose(row,'platform','PS4');
+ await p.reload();await row.waitFor();
+ assert.equal(await row.locator('[data-field=platform] span').textContent(),'PS4');
+ await p.click('#reset-draft');await p.click('#cancel-reset');
+ assert.equal(await row.locator('[data-field=platform] span').textContent(),'PS4');
+ await p.click('#reset-draft');await p.click('#confirm-reset');
+ await p.reload();await row.waitFor();
+ assert.deepEqual(await download('dobby'),profile('dobby'));
  await switchUser('ebi');
  const expected=profile('ebi');
  Object.assign(expected.library.find(r=>r.gameId==='gow'),{status:'Completed',rating:'Fair',finishedAt:'2025-03-21'});
@@ -252,7 +276,17 @@ async function test(){
  await p.fill('input[name=genres]','Action, Adventure');
  await p.click('dialog [type=submit]');
  await choose(p.locator('[data-id=sample-title]'),'status','Playing');
+ await p.reload();
+ await p.waitForSelector('[data-id=sample-title]');
  const added=await download();
+ await p.evaluate(()=>{
+   const key='games:editor:'+location.pathname+':ebi';
+   const saved=JSON.parse(localStorage.getItem(key));
+   saved.expires=Date.now()-1;
+   localStorage.setItem(key,JSON.stringify(saved));
+ });
+ await p.reload();await row.waitFor();
+ assert.equal(await p.locator('[data-id=sample-title]').count(),0);
  assert.equal(added.userId,'ebi');
  assert(!added.games);
  assert.equal(added.customGames[0].id,'sample-title');
