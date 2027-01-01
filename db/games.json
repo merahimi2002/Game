@@ -300,23 +300,6 @@
       "background": "Image/backgrounds/sparta.webp"
     },
     {
-      "id": "rev2",
-      "title": "Resident Evil Revelations 2",
-      "year": 2015,
-      "developer": "Capcom",
-      "genres": [
-        "Horror",
-        "Action"
-      ],
-      "platforms": [
-        "PS4",
-        "PC"
-      ],
-      "description": "Claire and Moira wake up in an island prison. Switch between partners to spot hidden threats, conserve ammunition and piece together a second story following Barry and Natalia.",
-      "cover": "Image/covers/rev2.webp",
-      "background": "Image/backgrounds/rev2.webp"
-    },
-    {
       "id": "re3",
       "title": "Resident Evil 3 Remake",
       "year": 2020,
@@ -604,6 +587,39 @@
       "description": "Geralt follows Ciri’s trail through war-torn kingdoms. Track monsters, prepare potions and live with the consequences of your contracts in the next-gen edition with Hearts of Stone and Blood and Wine.",
       "cover": "Image/covers/witcher3.webp",
       "background": "Image/backgrounds/witcher3.webp"
+    },
+    {
+      "id": "city",
+      "title": "Batman: Arkham City",
+      "year": 2011,
+      "developer": "Rocksteady Studios",
+      "genres": [
+        "Action",
+        "Stealth"
+      ],
+      "platforms": [
+        "PC"
+      ],
+      "description": "Bruce Wayne is thrown into Gotham’s walled prison district. Follow radio signals, interrogate informants and glide above rival gangs to uncover Hugo Strange’s plan.",
+      "cover": "Image/covers/city.webp",
+      "background": "Image/backgrounds/arkham.webp"
+    },
+    {
+      "id": "spider2",
+      "title": "Marvel’s Spider-Man 2",
+      "year": 2023,
+      "developer": "Insomniac Games",
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS5",
+        "PC"
+      ],
+      "description": "Peter Parker and Miles Morales swing across Brooklyn and Queens as Kraven arrives in New York. Switch between the two heroes, glide on web wings and confront the power of the symbiote.",
+      "cover": "Image/covers/spider2.webp",
+      "background": "Image/backgrounds/spider2.webp"
     }
   ],
   "series": [
@@ -619,7 +635,8 @@
       "name": "Marvel's Spider-Man",
       "order": [
         "spider",
-        "miles"
+        "miles",
+        "spider2"
       ]
     },
     {
@@ -628,7 +645,6 @@
         "re4classic",
         "re5",
         "re6",
-        "rev2",
         "re7",
         "re2",
         "re3",
@@ -639,6 +655,7 @@
       "name": "Batman: Arkham",
       "order": [
         "asylum",
+        "city",
         "knight",
         "arkham"
       ]

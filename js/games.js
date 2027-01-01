@@ -89,7 +89,7 @@ function series(g){
   const s=db.series.find(s=>s.order.includes(g.id));
   if(!s)return '';
   const releases=[...s.order.map(id=>games.get(id)),...(s.releases??[])].sort((a,b)=>a.year-b.year);
-  if(releases.length<2)return '';
+
   const timeline=`<ol class="release-list">${releases.map(item=>{
     const label=`<time>${esc(item.year)}</time><span>${esc(item.title)}</span>`;
     const current=item.id===g.id;
@@ -493,9 +493,9 @@ const draftKey=id=>'games:editor:'+editorPath+':'+id;
 const draftTTL=24*60*60*1000;
 let activeDraft=null, expiryTimer;
 const platformsFor=row=>row?.platforms??(row?[row.platform]:[]);
-const retired=new Set(['destiny','playroom']);
+const retired=new Set(['destiny','playroom','rev2']);
 let sharedCatalog;
-const editableFields=['title','developer','year','description','genres','platforms'];
+const editableFields=['title','developer','year','description','genres','platforms','seriesName'];
 function gameChanges(game,original){
   const changes={id:game.id};
   for(const field of editableFields){
@@ -503,8 +503,16 @@ function gameChanges(game,original){
   }
   return changes;
 }
-function visibleSeries(hidden){
-  return sharedCatalog.series.map(s=>({...s,order:s.order.filter(id=>!hidden.includes(id))})).filter(s=>s.order.length);
+function visibleSeries(entries){
+  const groups=new Map(sharedCatalog.series.map(s=>[s.name.toLowerCase(),{...s,order:[]}]));
+  for(const game of [...entries].sort((a,b)=>a.year-b.year)){
+    const name=game.seriesName?.trim();
+    if(!name)continue;
+    const key=name.toLowerCase();
+    if(!groups.has(key))groups.set(key,{name,order:[]});
+    groups.get(key).order.push(game.id);
+  }
+  return [...groups.values()].filter(s=>s.order.length);
 }
 function profileDraft(id,file){
   const original=sharedCatalog;
@@ -515,6 +523,7 @@ function profileDraft(id,file){
   if(!Array.isArray(edits))throw Error('Expected a list of edited games.');
   const overrides=new Map();
   for(const edit of edits){
+    if(retired.has(edit?.id))continue;
     const base=original.games.find(g=>g.id===edit?.id);
     if(!base||overrides.has(edit.id))throw Error('Unknown or repeated edited game.');
     const game={...base};
@@ -526,6 +535,7 @@ function profileDraft(id,file){
        !g.genres.every(v=>typeof v==='string')||!Array.isArray(g.platforms)||
        [g.cover,g.background].some(v=>v!=null && v!=='' && !path(v))||
        [g.developer,g.description].some(v=>v!=null && typeof v!=='string')||
+       (g.seriesName!==undefined&&(typeof g.seriesName!=='string'||g.seriesName.length>80))||
        (g.year!=null && !Number.isInteger(g.year)))throw Error('Check the game details and local image paths.');
   }
   const rows=file.library.map((row,index)=>{
@@ -534,12 +544,14 @@ function profileDraft(id,file){
        (row.rating!=null && !ratings.includes(row.rating)))throw Error('Check library row '+(index+1)+'.');
     return {...row,userId:id};
   });
-  const hiddenGames=file.hiddenGames??[];
-  if(!Array.isArray(hiddenGames)||hiddenGames.some(key=>!original.games.some(g=>g.id===key))||
+  if(!Array.isArray(file.hiddenGames??[]))throw Error('Expected a list of deleted games.');
+  const hiddenGames=(file.hiddenGames??[]).filter(id=>!retired.has(id));
+  if(hiddenGames.some(key=>!original.games.some(g=>g.id===key))||
      customGames.some(g=>hiddenGames.includes(g.id)||retired.has(g.id)))throw Error('Check deleted game IDs.');
-  const data={...original,customGames,hiddenGames,series:visibleSeries(hiddenGames),
+  const data={...original,customGames,hiddenGames,
     games:[...customGames,...original.games.filter(g=>!hiddenGames.includes(g.id)).map(g=>overrides.get(g.id)??g)],
     library:rows.filter(row=>!retired.has(row.gameId))};
+  data.series=visibleSeries(data.games);
   validate(data);
   return data;
 }
@@ -668,6 +680,7 @@ async function readJSON(file){
 async function loadLibrary(){
   const catalog=await readJSON('db/games.json');
   validate({...catalog,library:[]});
+  for(const game of catalog.games)game.seriesName=catalog.series.find(s=>s.order.includes(game.id))?.name??'';
   sharedCatalog=catalog;
   await Promise.all(catalog.users.map(async ({id})=>{
     const file='db/users/'+id+'.json';

@@ -40,3 +40,5 @@ ragnarok:2322010 rev2:287290 re3:952060 re4classic:254700 re5:21690 re6:221040 r
 - [ASTRO BOT](https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg) · [نما](https://upload.wikimedia.org/wikipedia/en/a/ad/Astro_Bot_Ensemble.png)
 - [Sons of Sparta](https://upload.wikimedia.org/wikipedia/en/f/fd/God_of_War_Sons_of_Sparta.webp) · [نما](https://upload.wikimedia.org/wikipedia/en/d/d8/God_of_War_Sons_of_Sparta_gameplay.jpg)
 - [Injustice](https://upload.wikimedia.org/wikipedia/en/f/f8/Injustice_Gods_Among_Us_Cover_Art.jpg) · [نما](https://upload.wikimedia.org/wikipedia/en/2/2f/Injustice_screenshot.png)
+
+کاور نسخه اصلی [Batman: Arkham City](https://upload.wikimedia.org/wikipedia/en/0/00/Batman_Arkham_City_Game_Cover.jpg) از ویکی‌مدیا است و تصویر عریض آن با نسخه Return to Arkham مشترک است. تصاویر [Marvel’s Spider-Man 2](https://store.steampowered.com/app/2651280/Marvels_SpiderMan_2/) از Steam با شناسه 2651280 تهیه شده‌اند.

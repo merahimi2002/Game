@@ -33,7 +33,7 @@ async function test(){
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
  const grouped=data.series.flatMap(s=>s.order);
  assert.equal(await p.locator('.series-toggle').count(),grouped.length);
- assert.equal(await p.locator('.labels .s4').count(),20);
+ assert.equal(await p.locator('.labels .s4').count(),21);
  for(const game of data.games.filter(g=>grouped.includes(g.id))){
    const panel=p.locator('#series-'+game.id);
    assert.equal(await panel.locator('[aria-current] span').textContent(),game.title);
@@ -77,7 +77,7 @@ async function test(){
  }
  await p.click('#Status');
  await p.click('#Status-list [value=Download]');
- assert.equal(await p.locator('.tile').count(),20);
+ assert.equal(await p.locator('.tile').count(),21);
  await p.click('#Status');
  await p.click('#Status-list [value=""]');
  await p.click('#Status');
@@ -101,14 +101,14 @@ async function test(){
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
  await p.keyboard.press('Escape');
  await p.setViewportSize({width:1380,height:920});
- await p.fill('[type=search]','resident evil');assert.equal(await p.locator('.tile').count(),8);
+ await p.fill('[type=search]','resident evil');assert.equal(await p.locator('.tile').count(),7);
  const tile=p.locator('.tile').first(), before=await tile.boundingBox();
  await p.locator('.series-toggle').first().click();
  await p.waitForTimeout(450);
  assert.equal((await tile.boundingBox()).height,before.height);
  await p.locator('.series a').first().click();await p.waitForSelector('.about');
  assert.equal(await p.locator('.game-crumbs [aria-current]').textContent(),await p.textContent('h1'));
- assert.equal(await p.locator('.related-card').count(),7);
+ assert.equal(await p.locator('.related-card').count(),6);
  const firstId=new URL(p.url()).searchParams.get('id');
  const other=firstId==='re4classic'?'re5':'re4classic';
  assert.equal(await p.locator('.related-card img').first().getAttribute('src'),data.games.find(g=>g.id===other).cover);
@@ -128,7 +128,7 @@ async function test(){
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
  assert.equal(await p.locator('.crumbs a').textContent(),' Home');
- assert.equal(await p.locator('.numbers article:has-text("Download") strong').textContent(),'20');
+ assert.equal(await p.locator('.numbers article:has-text("Download") strong').textContent(),'21');
  const finished=data.library.filter(r=>r.userId==='ebi'&&r.status==='Completed'&&r.finishedAt);
  const points=()=>p.locator('.plot .point').allTextContents();
  assert.equal(Number((await points()).at(-1)),finished.length);
@@ -168,9 +168,9 @@ async function test(){
   await p.goto(url+path);await p.waitForSelector('h1');
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),path);
   if(path.includes('spider')){
-    await p.locator('.related-card').scrollIntoViewIfNeeded();
+    await p.locator('.related-card').first().scrollIntoViewIfNeeded();
     await p.waitForTimeout(500);
-    assert(await p.locator('.related-card img').evaluate(img=>img.naturalWidth>0));
+    assert(await p.locator('.related-card img').first().evaluate(img=>img.naturalWidth>0));
     await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     await p.waitForTimeout(150);
     if(process.env.DETAIL_PREVIEW)await p.screenshot({path:'details-mobile.png',fullPage:true});
@@ -343,6 +343,16 @@ async function test(){
  assert.deepEqual(await download(),profile('ebi'));
  await row.locator('[data-edit]').click();
  assert.equal(await p.inputValue('#new-game [name=title]'),'God of War');
+ const seriesField='#new-game [name=seriesChoice]';
+ assert.equal(await p.inputValue(seriesField),'God of War');
+ await p.selectOption(seriesField,'Devil May Cry');
+ await p.click('#new-game [type=submit]');
+ assert(await undo.isEnabled());
+ await detail.waitForSelector('.related-head:has-text("Devil May Cry")');
+ assert((await otherTab.textContent('.related-head')).includes('God of War'));
+ await undo.click();
+ await detail.waitForSelector('.related-head:has-text("God of War")');
+ await row.locator('[data-edit]').click();
  await p.fill('#new-game [name=description]','Only the description changed');
  await p.click('#new-game [type=submit]');
  assert(await undo.isEnabled());
@@ -360,6 +370,8 @@ async function test(){
  await p.fill('[name=description]','Example');
  await p.click('[name=year]');
  await p.click('.year-grid [aria-pressed=true]');
+ await p.selectOption(seriesField,'__create__');
+ await p.fill('[name=newSeries]','Example series');
  await p.fill('input[name=title]','Sample title');
  await p.fill('input[name=genres]','Action, Adventure');
  await p.click('dialog [type=submit]');
@@ -368,10 +380,12 @@ async function test(){
  await p.waitForSelector('[data-id=sample-title]');
  await home.waitForSelector('.tile a[href*="id=sample-title"]');
  await p.click('[data-id=sample-title] [data-edit]');
+ assert.equal(await p.inputValue(seriesField),'Example series');
  await p.fill('#new-game [name=title]','Updated sample');
  await p.click('#new-game [type=submit]');
  const added=await download();
  assert.equal(added.customGames[0].title,'Updated sample');
+ assert.equal(added.customGames[0].seriesName,'Example series');
  await p.evaluate(()=>{
    const key='games:editor:'+location.pathname+':ebi';
    const saved=JSON.parse(localStorage.getItem(key));

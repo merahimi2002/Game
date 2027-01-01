@@ -200,3 +200,10 @@ dialog p{margin:14px 0}
 .row-actions [data-edit]{color:var(--text);background:var(--glow)}
 .row-actions [data-edit]:hover{background:var(--blend);color:var(--ink)}
 #new-game [name=id]:read-only{color:var(--muted);cursor:default}
+
+.series-select{display:flex;align-items:center;position:relative;margin-top:4px}
+.series-select select{appearance:none;cursor:pointer;width:100%;padding:11px 40px;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--bg);font:inherit;text-overflow:ellipsis}
+.series-select select:is(:hover,:focus-visible){border-color:var(--second);box-shadow:0 0 0 3px var(--glow)}
+.series-select i{position:absolute;pointer-events:none;left:14px;color:var(--second)}
+.series-select i:last-child{left:auto;right:14px}
+#create-series[hidden]{display:none}

@@ -20,6 +20,7 @@ function clearDraft(id){
   localStorage.removeItem(draftKey(id));
 }
 function storeDraft(){
+  draft.series=visibleSeries(draft.games);
   const id=user.id;
   const file=exportData(id);
   const base=JSON.stringify(exportData(id,db));
@@ -268,7 +269,6 @@ function renderEditor(){
         draft.games=draft.games.filter(g=>g.id!==id);
         if(draft.customGames.some(g=>g.id===id))draft.customGames=draft.customGames.filter(g=>g.id!==id);
         else draft.hiddenGames.push(id);
-        draft.series=visibleSeries(draft.hiddenGames);
         change(node,null,'[data-delete]');
         $('#reset-draft').focus({preventScroll:true});
       };
@@ -409,6 +409,10 @@ function newGameDialog(){
       <label>Unique ID<input name="id" pattern="[a-zA-Z0-9_\\-]+" placeholder="game-id" required></label>
       <label>Developer<input name="developer"></label>
       <label>Release year<input name="year" placeholder="Select year" readonly aria-haspopup="dialog"></label>
+      <label class="wide">Series
+        <span class="series-select">${icon('layers')}<select name="seriesChoice"></select>${icon('chevron-down')}</span>
+      </label>
+      <label class="wide" id="create-series" hidden>New series name<input name="newSeries" maxlength="80" placeholder="Enter a series name"></label>
       <label class="wide">Genres, separated by commas<input name="genres" placeholder="Action, Adventure" required></label>
       <fieldset class="wide platforms"><legend>Platforms</legend>${draft.platforms.map((v,i)=>`<label><input type="checkbox" name="platform" value="${esc(v)}" ${i===0?'checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>
       <label class="wide">Description<textarea rows="2" name="description"></textarea></label>
@@ -426,6 +430,11 @@ function bindGameForm(selectedPlatforms,onSave){
     form.oninput();
     $('#add-title').textContent=game?'Edit game':'Add game';
     form.querySelector('[type=submit]').innerHTML=game?icon('check2')+' Save to draft':icon('plus-lg')+' Add to draft';
+    const names=[...new Set([...sharedCatalog.series,...db.series,...draft.series].map(s=>s.name))].sort((a,b)=>a.localeCompare(b));
+    const select=el('seriesChoice');
+    select.replaceChildren(new Option('No series',''),...names.map(name=>new Option(name,name)),new Option('+ Create new series…','__create__'));
+    select.value=names.find(name=>name.toLowerCase()===game?.seriesName?.trim().toLowerCase())??'';
+    $('#create-series').hidden=true;
     el('id').readOnly=!!game;
     delete el('id').dataset.manual;
     if(game){
@@ -439,6 +448,11 @@ function bindGameForm(selectedPlatforms,onSave){
   $('#add-game').onclick=()=>open();
   dialog.querySelector('.dialog-title button').onclick=()=>dialog.close();
   const el=name=>form.elements.namedItem(name);
+  el('seriesChoice').onchange=()=>{
+    const create=el('seriesChoice').value==='__create__';
+    $('#create-series').hidden=!create;
+    if(create)el('newSeries').focus();
+  };
   el('title').oninput=()=>{
     if(!editing&&!el('id').dataset.manual)el('id').value=el('title').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   };
@@ -479,6 +493,18 @@ function bindGameForm(selectedPlatforms,onSave){
     game.genres=game.genres.split(',').map(v=>v.trim()).filter(Boolean);
     game.platforms=data.getAll('platform');
     const fail=msg=>$('#form-message').textContent=msg;
+    const {seriesChoice,newSeries}=game;
+    delete game.seriesChoice;
+    delete game.newSeries;
+    if(seriesChoice==='__create__'){
+      const input=el('newSeries');
+      if(!newSeries||newSeries==='__create__'||[...el('seriesChoice').options].some(o=>o.value.toLowerCase()===newSeries.toLowerCase())){
+        input.setAttribute('aria-invalid','true');
+        input.focus();
+        return fail(newSeries?'Choose the existing series or enter a different name.':'Enter a series name.');
+      }
+      game.seriesName=newSeries;
+    }else if(seriesChoice||editing?.seriesName)game.seriesName=seriesChoice;
     const missing=['title','id','developer','year','genres','platforms','description'].filter(k=>!game[k]||!String(game[k]).length);
     if(missing.length){
       const controls=missing.map(k=>k==='platforms'?form.querySelector('fieldset'):el(k));

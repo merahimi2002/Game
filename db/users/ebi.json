@@ -114,13 +114,6 @@
       "finishedAt": null
     },
     {
-      "gameId": "rev2",
-      "platform": "PS4",
-      "status": "Download",
-      "rating": null,
-      "finishedAt": null
-    },
-    {
       "gameId": "re3",
       "platform": "PS4",
       "status": "Download",
@@ -234,6 +227,20 @@
     },
     {
       "gameId": "witcher3",
+      "platform": "PS5",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "city",
+      "platform": "PC",
+      "status": "Download",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "spider2",
       "platform": "PS5",
       "status": "Download",
       "rating": null,
