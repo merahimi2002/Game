@@ -22,10 +22,21 @@ async function test(){
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
  assert.equal(await p.locator('.tile').count(),data.games.length);
+ const accents=()=>p.evaluate(()=>['.labels small','.badge-status','.section-name small','.bi-star-fill'].map(selector=>{
+   const style=getComputedStyle(document.querySelector(selector));
+   return style.backgroundImage+style.color;
+ }));
+ const initial=await accents();
+ await p.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
+ const bottom=await p.evaluate(()=>scrollY);
+ await p.click('.to-top');
+ await p.waitForFunction(start=>scrollY>0 && scrollY<start,bottom);
+ await p.waitForFunction(()=>scrollY===0);
  await p.click('summary[aria-label="Color settings"]');
  await p.click('[data-palette="1"]');
  await p.waitForTimeout(450);
  assert.equal(await p.inputValue('input[type=color]'),'#be9dff');
+ assert((await accents()).every((v,i)=>v!==initial[i]));
  await p.click('.reset');
  assert.equal(await p.inputValue('input[type=color]'),'#adf474');
  await p.keyboard.press('Escape');

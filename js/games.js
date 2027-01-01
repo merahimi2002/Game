@@ -340,6 +340,11 @@ function render(id){
   ({index:home,game:details,stats})[page]();
   if(!reduced.matches)main.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
 }
+$('.to-top').addEventListener('click',event=>{
+  event.preventDefault();
+  window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
+  $('.brand')?.focus({preventScroll:true});
+});
 window.addEventListener('scroll',()=>{
   if(!reduced.matches)main.style.setProperty('--shift',Math.min(42,scrollY*.12)+'px');
 },{passive:true});
