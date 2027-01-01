@@ -58,13 +58,6 @@
       "finishedAt": null
     },
     {
-      "gameId": "destiny",
-      "platform": "PS4",
-      "status": "Not Started",
-      "rating": null,
-      "finishedAt": null
-    },
-    {
       "gameId": "gta",
       "platform": "PS4",
       "status": "Not Started",
@@ -98,13 +91,6 @@
       "status": "Completed",
       "rating": "Excellent",
       "finishedAt": "2026-03-12"
-    },
-    {
-      "gameId": "playroom",
-      "platform": "PS4",
-      "status": "Not Started",
-      "rating": null,
-      "finishedAt": null
     },
     {
       "gameId": "uncharted",

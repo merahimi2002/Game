@@ -159,22 +159,6 @@
       "background": "Image/backgrounds/blackops.webp"
     },
     {
-      "id": "destiny",
-      "title": "Destiny",
-      "year": 2014,
-      "developer": "Bungie",
-      "genres": [
-        "Shooter",
-        "RPG"
-      ],
-      "platforms": [
-        "PS4"
-      ],
-      "description": "A small companion called a Ghost brings you back to life outside the walls of humanity’s last city. Choose a Guardian class and venture beyond Earth in search of lost technology.",
-      "cover": "Image/covers/destiny.webp",
-      "background": null
-    },
-    {
       "id": "gta",
       "title": "Grand Theft Auto V",
       "year": 2013,
@@ -261,22 +245,6 @@
       "description": "Joel is hired to escort Ellie out of a quarantine zone. A short assignment becomes a journey across an overgrown America where every encounter demands a choice between stealth and confrontation.",
       "cover": "Image/covers/last.webp",
       "background": "Image/backgrounds/last.webp"
-    },
-    {
-      "id": "playroom",
-      "title": "The Playroom",
-      "year": 2013,
-      "developer": "Japan Studio",
-      "genres": [
-        "Party",
-        "Augmented Reality"
-      ],
-      "platforms": [
-        "PS4"
-      ],
-      "description": "The PlayStation Camera brings a crowd of tiny robots into your living room. Use the DualShock 4 touchpad and light bar to play with them in augmented reality.",
-      "cover": "Image/covers/playroom.webp",
-      "background": null
     },
     {
       "id": "uncharted",

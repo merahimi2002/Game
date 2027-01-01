@@ -198,25 +198,25 @@ async function test(){
  const setSize=n=>choose(p.locator('.size-picker'),'rows',String(n));
  for(const n of [5,20,50,1]){
    await setSize(n);
-   assert.equal(await p.locator('#entries .editor-row').count(),Math.min(n,16));
+   assert.equal(await p.locator('#entries .editor-row').count(),Math.min(n,14));
  }
  await p.click('[aria-label="Last page"]');
- assert.equal(await p.textContent('.editor-pages [aria-current]'),'16');
+ assert.equal(await p.textContent('.editor-pages [aria-current]'),'14');
  await p.click('[aria-label="Previous page"]');
  await p.click('[aria-label="Previous page"]');
- assert.deepEqual(await p.locator('[data-page-number]').allTextContents(),['13','14','15']);
+ assert.deepEqual(await p.locator('[data-page-number]').allTextContents(),['11','12','13']);
  assert.equal(await p.locator('.editor-pages span').count(),2);
  await p.setViewportSize({width:375,height:810});
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
  await p.click('[aria-label="First page"]');
  await p.setViewportSize({width:1380,height:900});
  await setSize(10);
- await choose(row,'platform','PC');
- assert.equal(await row.locator('[data-field=platform] span').textContent(),'PC');
+ await row.locator('[data-platform-choice=PC]').click();
+ assert.equal(await row.locator('[data-platform-choice][aria-pressed=true]').count(),2);
  await p.click('[data-page-number="2"]');
- assert.equal(await p.locator('#entries .editor-row').count(),6);
+ assert.equal(await p.locator('#entries .editor-row').count(),4);
  await p.click('[data-page-number="1"]');
- assert.equal(await row.locator('[data-field=platform] span').textContent(),'PC');
+ assert.equal(await row.locator('[data-platform-choice][aria-pressed=true]').count(),2);
  await row.locator('[data-undo]').click();
  // Same browser origin, separate tabs: verify previews without any file export.
  const openTab=async path=>{
@@ -280,11 +280,11 @@ async function test(){
  await switchUser('dobby');
  assert.deepEqual(await download('dobby'),profile('dobby'));
  assert(!(await p.textContent('#notice')).includes('Pending exports'));
- await choose(row,'platform','PS4');
+ await row.locator('[data-platform-choice=PS4]').click();
  await p.reload();await row.waitFor();
- assert.equal(await row.locator('[data-field=platform] span').textContent(),'PS4');
+ assert.equal(await row.locator('[data-platform-choice][aria-pressed=true]').count(),2);
  await p.click('#reset-draft');await p.click('#cancel-reset');
- assert.equal(await row.locator('[data-field=platform] span').textContent(),'PS4');
+ assert.equal(await row.locator('[data-platform-choice][aria-pressed=true]').count(),2);
  await p.click('#reset-draft');await p.click('#confirm-reset');
  await p.reload();await row.waitFor();
  assert.deepEqual(await download('dobby'),profile('dobby'));
@@ -301,6 +301,12 @@ async function test(){
  await row.locator('[data-undo]').click();
  assert.deepEqual(await download(),profile('ebi'));
  await p.click('#add-game');
+ await p.click('#new-game [type=submit]');
+ assert(await p.locator('#new-game [aria-invalid=true]').count());
+ await p.fill('[name=developer]','Studio');
+ await p.fill('[name=description]','Example');
+ await p.click('[name=year]');
+ await p.click('.year-grid [aria-pressed=true]');
  await p.fill('input[name=title]','Sample title');
  await p.fill('input[name=genres]','Action, Adventure');
  await p.click('dialog [type=submit]');
@@ -354,6 +360,13 @@ async function test(){
  assert.equal(added.userId,'ebi');
  assert(!added.games);
  assert.equal(added.customGames[0].id,'sample-title');
+ assert.equal(added.customGames[0].cover,'Image/default-game.svg');
+ await row.locator('[data-delete]').click();
+ await p.click('#delete-game [value=delete]');
+ await p.reload();await p.waitForSelector('#entries .editor-row');
+ assert.deepEqual((await download()).hiddenGames,['gow']);
+ await p.click('#reset-draft');await p.click('#confirm-reset');
+ await row.waitFor();
  await p.route('**/db/users/ebi.json',r=>r.fulfill({json:added}));
  await p.goto(url+'index.html?user=ebi');
  await p.waitForSelector('.tile');

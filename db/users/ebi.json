@@ -93,22 +93,8 @@
       "finishedAt": null
     },
     {
-      "gameId": "destiny",
-      "platform": "PS4",
-      "status": "Not Started",
-      "rating": null,
-      "finishedAt": null
-    },
-    {
       "gameId": "miles",
       "platform": "PC",
-      "status": "Not Started",
-      "rating": null,
-      "finishedAt": null
-    },
-    {
-      "gameId": "playroom",
-      "platform": "PS4",
       "status": "Not Started",
       "rating": null,
       "finishedAt": null

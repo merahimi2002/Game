@@ -8,6 +8,7 @@ let pageSize=10;
 function exportData(id,source=draft){
   const file={userId:id,library:source.library.map(({userId,...entry})=>entry)};
   if(source.customGames.length)file.customGames=source.customGames;
+  if(source.hiddenGames.length)file.hiddenGames=source.hiddenGames;
   return file;
 }
 function clearDraft(id){
@@ -133,7 +134,7 @@ function renderEditor(){
     const matches=draft.games.filter(game=>{
       const row=records.get(game.id);
       return game.title.toLowerCase().includes(query) && (!status||(row?.status||'Unassigned')===status)
-        && (!platform||(row?.platform||game.platforms[0])===platform) && (!rating||row?.rating===rating);
+        && (!platform||(row?platformsFor(row):game.platforms).includes(platform)) && (!rating||row?.rating===rating);
     });
     const count=matches.length;
     const pages=Math.max(1,Math.ceil(count/pageSize));
@@ -172,12 +173,14 @@ function renderEditor(){
   };
   function rowMarkup(game){
     const row=records.get(game.id);
-    const platform=row?.platform||game.platforms[0]||draft.platforms[0];
+    const selected=row?platformsFor(row):game.platforms;
     const disabled=row?'':'disabled';
     return `<div class="editor-row" data-id="${game.id}" data-title="${esc(game.title.toLowerCase())}" role="group" aria-label="${esc(game.title)}">
       <div class="game-cell"><div class="art">${icon('controller')}${image(game.cover)}</div>
         <div><strong>${esc(game.title)}</strong><small>${esc(game.year)} · ${esc(game.id)}</small></div></div>
-      ${rowPicker(game.id,'Platform',draft.platforms,platform,!row)}
+      <div class="editor-field"><span>Platforms</span><div class="platforms">
+        ${draft.platforms.map(v=>`<button data-platform-choice="${esc(v)}" aria-pressed="${selected.includes(v)}" ${disabled}>${esc(v)}</button>`).join('')}
+      </div></div>
       ${rowPicker(game.id,'Status',[...statuses,'Unassigned'],row?.status||'Unassigned')}
       <div class="editor-rating"><span>Rating</span><div>
         ${[...ratings].reverse().map(v=>`<button data-rating="${v}" aria-label="${starCounts[v]} stars · ${v}" title="${v} · ${starCounts[v]} stars" aria-pressed="${v===row?.rating}" ${disabled}>${icon(starCounts[v]<=starCounts[row?.rating]?'star-fill':'star')}</button>`).join('')}
@@ -186,7 +189,8 @@ function renderEditor(){
         <button type="button" class="date-control" data-field="finishedAt" aria-label="Finished: ${esc(row?.finishedAt||'Select date')}" aria-haspopup="dialog" ${row?.status==='Completed'?'':'disabled'}>
           ${icon('calendar3')}${esc(row?.finishedAt||'Select date')}
         </button></div>
-      <button data-undo title="Restore original entry" aria-label="Restore original entry">${icon('arrow-counterclockwise')}</button>
+      <div class="row-actions"><button data-undo title="Restore original entry" aria-label="Restore original entry">${icon('arrow-counterclockwise')}</button>
+        <button data-delete aria-label="Delete ${esc(game.title)}" title="Delete game">${icon('trash3')}</button></div>
     </div>`;
   }
   function change(node,next,field){
@@ -207,8 +211,10 @@ function renderEditor(){
     const field=button.dataset.field;
     const node=button.closest('[data-id]');
     const gameId=node.dataset.id;
-    const next={userId:user.id,gameId,platform:node.querySelector('[data-field=platform]').value,
+    const selected=draft.games.find(g=>g.id===gameId).platforms;
+    const next={userId:user.id,gameId,platform:selected[0]||draft.platforms[0],
       rating:null,finishedAt:null,...records.get(gameId),[field]:button.value||null};
+    if(!records.has(gameId)&&selected.length>1)next.platforms=selected;
     if(field==='status' && next.status!=='Completed')next.finishedAt=null;
     if(field==='status' && next.status==='Not Started')next.rating=null;
     change(node,next.status==='Unassigned'?null:next,'[data-field='+field+']');
@@ -218,7 +224,31 @@ function renderEditor(){
     if(!button||button.closest('.picker'))return;
     const node=button.closest('[data-id]');
     const id=node.dataset.id;
-    if(button.dataset.field==='finishedAt'){
+    if(button.hasAttribute('data-delete')){
+      const dialog=$('#delete-game');
+      dialog.querySelector('p').textContent=`Remove “${draft.games.find(g=>g.id===id).title}” from ${user.name}’s draft and export? Other profiles will keep their copies.`;
+      dialog.onclose=()=>{
+        if(dialog.returnValue!=='delete')return;
+        draft.games=draft.games.filter(g=>g.id!==id);
+        if(draft.customGames.some(g=>g.id===id))draft.customGames=draft.customGames.filter(g=>g.id!==id);
+        else draft.hiddenGames.push(id);
+        draft.series=visibleSeries(draft.hiddenGames);
+        change(node,null,'[data-delete]');
+        $('#reset-draft').focus({preventScroll:true});
+      };
+      dialog.returnValue='';
+      dialog.showModal();
+    }else if(button.dataset.platformChoice){
+      const row=records.get(id),value=button.dataset.platformChoice;
+      const selected=new Set(platformsFor(row));
+      if(selected.has(value))selected.delete(value);
+      else selected.add(value);
+      if(!selected.size){notice.textContent='Keep at least one platform selected.';return}
+      const next={...row,platform:[...selected][0]};
+      if(selected.size>1)next.platforms=[...selected];
+      else delete next.platforms;
+      change(node,next,'[data-platform-choice="'+value+'"]');
+    }else if(button.dataset.field==='finishedAt'){
       openCalendar(records.get(id).finishedAt,value=>change(node,{...records.get(id),finishedAt:value},'[data-field=finishedAt]'));
     }else if(button.hasAttribute('data-undo'))change(node,structuredClone(library.get(id)),'[data-undo]');
     else change(node,{...records.get(id),rating:button.dataset.rating||null},'[data-rating="'+button.dataset.rating+'"]');
@@ -310,22 +340,27 @@ function bindImport(){
 }
 
 function newGameDialog(){
-  return `<dialog id="new-game" aria-labelledby="add-title"><form>
+  return `<dialog id="delete-game" aria-labelledby="delete-title"><form method="dialog">
+    <h2 id="delete-title">Delete game?</h2><p></p>
+    <div class="dialog-nav"><button value="cancel" autofocus>Cancel</button><button value="delete">Delete</button></div>
+  </form></dialog>
+  <dialog id="release-years" aria-label="Release year">
+    <div class="dialog-nav"><button aria-label="Previous years">${icon('chevron-left')}</button><strong></strong><button aria-label="Next years">${icon('chevron-right')}</button></div>
+    <div class="year-grid"></div><button class="close-years">Cancel</button>
+  </dialog>
+  <dialog id="new-game" aria-labelledby="add-title"><form novalidate>
     <div class="dialog-title"><h2 id="add-title">Add game</h2><button type="button" aria-label="Close">${icon('x-lg')}</button></div>
     <p>This title will be included in the current profile’s JSON export.</p>
     <div class="game-form">
       <label>Title<input name="title" required maxlength="160" autofocus></label>
       <label>Unique ID<input name="id" pattern="[a-zA-Z0-9_\\-]+" placeholder="game-id" required></label>
       <label>Developer<input name="developer"></label>
-      <label>Release year<input type="number" min="1900" max="2200" name="year"></label>
+      <label>Release year<input name="year" placeholder="Select year" readonly aria-haspopup="dialog"></label>
       <label class="wide">Genres, separated by commas<input name="genres" placeholder="Action, Adventure" required></label>
-      <fieldset class="wide"><legend>Platforms</legend>${draft.platforms.map((v,i)=>`<label><input type="checkbox" name="platform" value="${esc(v)}" ${i===0?'checked':''}> ${esc(v)}</label>`).join('')}</fieldset>
+      <fieldset class="wide platforms"><legend>Platforms</legend>${draft.platforms.map((v,i)=>`<label><input type="checkbox" name="platform" value="${esc(v)}" ${i===0?'checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>
       <label class="wide">Description<textarea rows="2" name="description"></textarea></label>
-      <div class="paths"><label>Cover path<input name="cover" placeholder="Image/covers/game.webp"></label>
-        <label>Banner path<input name="background" placeholder="Image/backgrounds/game.webp"></label></div>
-      <div class="art" id="preview">${icon('controller')}</div>
     </div>
-    <p id="form-message" role="alert">Images are optional. Use paths to files in the project.</p>
+    <p id="form-message" role="alert"></p>
     <button class="cta" type="submit">${icon('plus-lg')} Add to draft</button>
   </form></dialog>`;
 }
@@ -338,7 +373,34 @@ function bindNewGame(onAdd){
     if(!el('id').dataset.manual)el('id').value=el('title').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   };
   el('id').oninput=()=>el('id').dataset.manual=el('id').value?'yes':'';
-  el('cover').onchange=()=>$('#preview').innerHTML=icon('controller')+image(el('cover').value.trim(),'poster',false);
+  const years=$('#release-years'),year=el('year'),grid=years.querySelector('.year-grid');
+  const [prev,next]=years.querySelectorAll('.dialog-nav button');
+  let first;
+  function paintYears(){
+    const last=Math.min(first+11,2200);
+    prev.disabled=first<=1900;
+    next.disabled=last===2200;
+    years.querySelector('strong').textContent=first+' – '+last;
+    grid.innerHTML=Array.from({length:last-first+1},(_,i)=>`<button aria-pressed="${first+i===Number(year.value||new Date().getFullYear())}">${first+i}</button>`).join('');
+  }
+  prev.onclick=()=>{first-=12;paintYears()};
+  next.onclick=()=>{first+=12;paintYears()};
+  year.onclick=()=>{
+    first=1900+12*Math.floor((Number(year.value||new Date().getFullYear())-1900)/12);
+    paintYears();years.showModal();
+    grid.querySelector('[aria-pressed=true]').focus();
+  };
+  year.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();year.click()}};
+  years.querySelector('.close-years').onclick=()=>years.close();
+  grid.onclick=e=>{
+    if(!e.target.matches('button'))return;
+    year.value=e.target.textContent;years.close();
+    year.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  form.oninput=()=>{
+    form.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
+    $('#form-message').textContent='';
+  };
   form.onsubmit=e=>{
     e.preventDefault();
     const data=new FormData(form);
@@ -347,17 +409,20 @@ function bindNewGame(onAdd){
     game.genres=game.genres.split(',').map(v=>v.trim()).filter(Boolean);
     game.platforms=data.getAll('platform');
     const fail=msg=>$('#form-message').textContent=msg;
-    if(!game.title||!game.genres.length||!game.platforms.length)return fail('Enter a title, a genre and at least one platform.');
-    if(!/^[a-zA-Z0-9_-]+$/.test(game.id))return fail('Use letters, numbers, hyphens and underscores in the ID.');
-    if(draft.games.some(g=>g.id===game.id))return fail('This ID already exists. Choose a different ID.');
-    for(const key of ['cover','background']){
-      if(game[key]&&!path(game[key]))return fail('Use an Image/ path with letters, numbers, dots, hyphens or underscores.');
-      game[key]=game[key]||null;
+    const missing=['title','id','developer','year','genres','platforms','description'].filter(k=>!game[k]||!String(game[k]).length);
+    if(missing.length){
+      const controls=missing.map(k=>k==='platforms'?form.querySelector('fieldset'):el(k));
+      controls.forEach(node=>node.setAttribute('aria-invalid','true'));
+      controls[0].focus();
+      return fail('Required fields: '+missing.join(', ')+'.');
     }
+    if(!/^[a-zA-Z0-9_-]+$/.test(game.id))return fail('Use letters, numbers, hyphens and underscores in the ID.');
+    if(retired.has(game.id)||draft.hiddenGames.includes(game.id)||draft.games.some(g=>g.id===game.id))return fail('This ID is reserved. Choose a different ID.');
+    game.cover='Image/default-game.svg';
+    game.background=null;
     dialog.close();form.reset();
     delete el('id').dataset.manual;
-    $('#preview').innerHTML=icon('controller');
-    $('#form-message').textContent='Images are optional. Use paths to files in the project.';
+    $('#form-message').textContent='';
     onAdd(game);
   };
 }

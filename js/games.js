@@ -36,7 +36,9 @@ function validate(data){
     const key=r.userId+':'+r.gameId;
     check(!seen.has(key) && games.has(r.gameId) && data.users.some(u=>u.id===r.userId) &&
       statuses.includes(r.status) && (!r.rating || ratings.includes(r.rating)) &&
-      data.platforms.includes(r.platform) && (!r.finishedAt || /^\d{4}-\d\d-\d\d$/.test(r.finishedAt) && !isNaN(Date.parse(r.finishedAt)) && new Date(r.finishedAt).toISOString().startsWith(r.finishedAt)), 'Check library entry '+key);
+      data.platforms.includes(r.platform) && Array.isArray(platformsFor(r)) &&
+      platformsFor(r)[0]===r.platform && platformsFor(r).every(p=>data.platforms.includes(p)) &&
+      new Set(platformsFor(r)).size===platformsFor(r).length && (!r.finishedAt || /^\d{4}-\d\d-\d\d$/.test(r.finishedAt) && !isNaN(Date.parse(r.finishedAt)) && new Date(r.finishedAt).toISOString().startsWith(r.finishedAt)), 'Check library entry '+key);
     seen.add(key);
   }
   return games;
@@ -85,7 +87,7 @@ const link = g=>'game.html?id='+g.id+'&user='+user.id;
 const badge = r=>r?`<span class="badge-status s${statuses.indexOf(r.status)}">${r.status}</span>`:'';
 function series(g){
   const s=db.series.find(s=>s.order.includes(g.id));
-  if(!s)return '';
+  if(!s||s.order.length<2)return '';
   const n=s.order.filter(id=>library.get(id)?.status==='Completed').length;
   if(page==='index')return `<section class="series" id="series-${g.id}" inert>
     <div class="series-head">${esc(s.name)} <span>${n}/${s.order.length}</span></div>
@@ -120,7 +122,7 @@ function card(g){
   const r=library.get(g.id), panel=series(g);
   return `<article class="tile reveal">
     <a class="art" href="${link(g)}" aria-label="${esc(g.title)}"><span>${esc(g.title)}</span>${image(g.cover)}
-    <div class="labels"><small data-platform="${esc(r?.platform||g.platforms[0])}">${esc(r?.platform||g.platforms[0])}</small>${badge(r)}</div></a>
+    <div class="labels"><small data-platform="${esc(r?.platform||g.platforms[0])}">${esc(r?platformsFor(r).join(' · '):g.platforms[0])}</small>${badge(r)}</div></a>
     <div class="info"><div class="caption">
     <h3><a href="${link(g)}">${esc(g.title)}</a></h3>
     ${panel?`<button class="series-toggle" aria-expanded="false" aria-controls="series-${g.id}" aria-label="Toggle series for ${esc(g.title)}" title="Show series">${icon('layers-fill')}</button>`:''}
@@ -303,7 +305,7 @@ function home(){
       const r=library.get(g.id);
       return [g.title,g.developer,...g.genres].join(' ').toLowerCase().includes(query)
         && (!$('#Status').value||r?.status===$('#Status').value)
-        && (!$('#Platform').value||(r?[r.platform]:g.platforms).includes($('#Platform').value))
+        && (!$('#Platform').value||(r?platformsFor(r):g.platforms).includes($('#Platform').value))
         && (!$('#Rating').value||r?.rating===$('#Rating').value);
     });
     $('#count').textContent=list.length;
@@ -373,7 +375,7 @@ function details(){
         <dl>
           ${fact('activity','Status',badge(r)||'Unassigned')}
           ${fact('star','Rating',cardStars(r?.rating)||'Not rated')}
-          ${fact('controller','Platform',esc(r?.platform))}
+          ${fact('controller','Platform',esc(platformsFor(r).join(' · ')))}
           ${r?.finishedAt?fact('calendar-check','Finished',`<time datetime="${esc(r.finishedAt)}">${esc(r.finishedAt)}</time>`):''}
         </dl>
       </article>
@@ -413,7 +415,7 @@ function stats(){
   const groups=statuses.map(status=>rows.filter(r=>r.status===status).length);
   const years=counts(rows.filter(r=>r.status==='Completed'&&r.finishedAt).map(r=>r.finishedAt.slice(0,4)));
   const genres=counts(rows.flatMap(r=>games.get(r.gameId).genres));
-  const platforms=counts(rows.map(r=>r.platform));
+  const selections=rows.flatMap(platformsFor),platforms=counts(selections);
   const rated=rows.filter(r=>r.rating);
   const scores=counts(rated.map(r=>r.rating));
   const share=n=>100*n/(rows.length||1);
@@ -448,7 +450,7 @@ function stats(){
           <div><strong>${percent}%</strong> Completed</div></div>
           <div class="legend">${legend(statuses,groups)}</div></div>
         </article>
-        <article class="panel reveal"><h2>Platforms</h2><div class="segments" aria-hidden="true">${db.platforms.map((p,i)=>`<i style="width:${share(platforms.get(p)||0)}%;background:${hue(i)}"></i>`).join('')}</div>
+        <article class="panel reveal"><h2>Platforms</h2><div class="segments" aria-hidden="true">${db.platforms.map((p,i)=>`<i style="width:${100*(platforms.get(p)||0)/(selections.length||1)}%;background:${hue(i)}"></i>`).join('')}</div>
           <div class="platform-key">${legend(db.platforms,db.platforms.map(p=>platforms.get(p)||0))}</div>
         </article>
         <article class="panel reveal"><div class="chart-head"><h2>Ratings</h2><small>${rated.length} rated</small></div>
@@ -469,8 +471,14 @@ const editorPath=new URL('admin.html',location.href).pathname;
 const draftKey=id=>'games:editor:'+editorPath+':'+id;
 const draftTTL=24*60*60*1000;
 let activeDraft=null, expiryTimer;
+const platformsFor=row=>row?.platforms??(row?[row.platform]:[]);
+const retired=new Set(['destiny','playroom']);
+let sharedCatalog;
+function visibleSeries(hidden){
+  return sharedCatalog.series.map(s=>({...s,order:s.order.filter(id=>!hidden.includes(id))})).filter(s=>s.order.length);
+}
 function profileDraft(id,file){
-  const original=profileData.get(id);
+  const original=sharedCatalog;
   if(!original||file?.userId!==id||!Array.isArray(file.library)||!Array.isArray(file.customGames??[]))
     throw Error('Choose a profile JSON with a valid userId and library.');
   const customGames=file.customGames??[];
@@ -487,7 +495,12 @@ function profileDraft(id,file){
        (row.rating!=null && !ratings.includes(row.rating)))throw Error('Check library row '+(index+1)+'.');
     return {...row,userId:id};
   });
-  const data={...original,customGames,games:[...customGames,...original.games.slice(original.customGames.length)],library:rows};
+  const hiddenGames=file.hiddenGames??[];
+  if(!Array.isArray(hiddenGames)||hiddenGames.some(key=>!original.games.some(g=>g.id===key))||
+     customGames.some(g=>hiddenGames.includes(g.id)||retired.has(g.id)))throw Error('Check deleted game IDs.');
+  const data={...original,customGames,hiddenGames,series:visibleSeries(hiddenGames),
+    games:[...customGames,...original.games.filter(g=>!hiddenGames.includes(g.id))],
+    library:rows.filter(row=>!retired.has(row.gameId))};
   validate(data);
   return data;
 }
@@ -606,16 +619,12 @@ async function readJSON(file){
 async function loadLibrary(){
   const catalog=await readJSON('db/games.json');
   validate({...catalog,library:[]});
+  sharedCatalog=catalog;
   await Promise.all(catalog.users.map(async ({id})=>{
     const file='db/users/'+id+'.json';
     const profile=await readJSON(file);
     if(profile.userId!==id || !Array.isArray(profile.library))throw Error('Check '+file);
-    const extra=profile.customGames??[];
-    if(!Array.isArray(extra))throw Error('Check '+file);
-    const data={...catalog,games:[...extra,...catalog.games],customGames:extra,
-      library:profile.library.map(entry=>({...entry,userId:id}))};
-    validate(data);
-    profileData.set(id,data);
+    profileData.set(id,profileDraft(id,profile));
   }));
   return catalog;
 }

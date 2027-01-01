@@ -51,13 +51,6 @@
       "finishedAt": "2024-07-12"
     },
     {
-      "gameId": "destiny",
-      "platform": "PS4",
-      "status": "Completed",
-      "rating": "Average",
-      "finishedAt": "2025-08-13"
-    },
-    {
       "gameId": "blackops",
       "platform": "PC",
       "status": "Completed",
@@ -101,13 +94,6 @@
     },
     {
       "gameId": "last",
-      "platform": "PS4",
-      "status": "Not Started",
-      "rating": null,
-      "finishedAt": null
-    },
-    {
-      "gameId": "playroom",
       "platform": "PS4",
       "status": "Not Started",
       "rating": null,
