@@ -18,7 +18,8 @@
   align-items:center;gap:14px;padding:13px 20px;border-top:1px solid var(--line);font-size:14px
 }
 .editor-row[hidden]{display:none}
-.editor-labels,.editor-field>span,.editor-rating>span{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.editor-labels,.editor-field>span,.editor-rating>span{font-size:16px;letter-spacing:normal;text-transform:none;color:var(--text);font-weight:800}
+.editor-labels>span:last-child{text-align:center}
 .editor-labels{border:0;background:var(--line)}
 .editor-field>span,.editor-rating>span{display:none}
 .game-cell .art{width:42px;flex:none;border-radius:7px;aspect-ratio:2/3}
@@ -30,10 +31,10 @@
 #visible-count{background:var(--blend);color:var(--ink);padding:4px 12px;border-radius:12px;font-size:16px;letter-spacing:.4px}
 #no-match button{color:color-mix(in srgb,var(--first) 65%,var(--text));text-decoration:underline}
 .editor-rating div{gap:0;width:max-content}
-.editor-rating button,[data-undo]{display:grid;place-items:center;height:36px;width:32px;border-radius:8px}
+.editor-rating button{display:grid;place-items:center;height:36px;width:32px;border-radius:8px}
 .editor-rating button{font-size:20px;color:var(--muted);padding:0}
 .editor-rating button i{pointer-events:none}
-.editor-rating button[data-rating=""],[data-undo]{font-size:14px;background:var(--line);margin-left:5px}
+.editor-rating button[data-rating=""]{font-size:14px;background:var(--line);margin-left:5px}
 .editor-rating button .bi-star-fill{color:color-mix(in srgb,var(--first) 78%,var(--text))}
 [data-undo]:hover{background:var(--glow)}
 .editor-rating div:has(button:not([data-rating=""]):enabled:is(:hover,:focus-visible)) button:not([data-rating=""]) i:before{content:"\f588";color:var(--muted)}
@@ -194,6 +195,7 @@ dialog p{margin:14px 0}
 #release-years button:hover:enabled{box-shadow:inset 0 0 0 1px var(--second)}
 .close-years{width:100%}
 
+.row-actions button{display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:9px;font-size:16px}
 .row-actions [data-edit]{color:var(--text);background:var(--glow)}
 .row-actions [data-edit]:hover{background:var(--blend);color:var(--ink)}
 #new-game [name=id]:read-only{color:var(--muted);cursor:default}

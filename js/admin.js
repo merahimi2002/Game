@@ -85,7 +85,7 @@ function renderEditor(){
       ${libraryFilters([...statuses,'Unassigned'])}
     </div>
     <div class="editor-sheet glass">
-      <div class="editor-row editor-labels" aria-hidden="true"><span>Game</span><span>Platform</span><span>Status</span><span>Rating</span><span>Finished</span><span></span></div>
+      <div class="editor-row editor-labels" aria-hidden="true"><span>Game</span><span>Platforms</span><span>Status</span><span>Rating</span><span>Finished</span><span>Actions</span></div>
       <div id="entries"></div>
       <p id="no-match" hidden>No matches. <button type="button">Clear search & filters</button></p>
     </div>
@@ -138,7 +138,7 @@ function renderEditor(){
     const matches=draft.games.filter(game=>{
       const row=records.get(game.id);
       return game.title.toLowerCase().includes(query) && (!status||(row?.status||'Unassigned')===status)
-        && (!platform||(row?platformsFor(row):game.platforms).includes(platform)) && (!rating||row?.rating===rating);
+        && (!platform||selectedPlatforms(game).includes(platform)) && (!rating||row?.rating===rating);
     });
     const count=matches.length;
     const pages=Math.max(1,Math.ceil(count/pageSize));
@@ -175,9 +175,18 @@ function renderEditor(){
     if(!button||button.disabled)return;
     goToPage(Number(button.dataset.pageNumber||button.dataset.jump));
   };
+  function selectedPlatforms(game){
+    const row=records.get(game.id);
+    return row?platformsFor(row):game.platforms;
+  }
+  function setPlatforms(row,values){
+    row.platform=values[0];
+    if(values.length>1)row.platforms=values;
+    else delete row.platforms;
+  }
   function rowMarkup(game){
     const row=records.get(game.id);
-    const selected=row?platformsFor(row):game.platforms;
+    const selected=selectedPlatforms(game);
     const disabled=row?'':'disabled';
     return `<div class="editor-row" data-id="${game.id}" data-title="${esc(game.title.toLowerCase())}" role="group" aria-label="${esc(game.title)}">
       <div class="game-cell"><div class="art">${icon('controller')}${image(game.cover)}</div>
@@ -250,9 +259,8 @@ function renderEditor(){
       if(selected.has(value))selected.delete(value);
       else selected.add(value);
       if(!selected.size){notice.textContent='Keep at least one platform selected.';return}
-      const next={...row,platform:[...selected][0]};
-      if(selected.size>1)next.platforms=[...selected];
-      else delete next.platforms;
+      const next={...row};
+      setPlatforms(next,[...selected]);
       change(node,next,'[data-platform-choice="'+value+'"]');
     }else if(button.dataset.field==='finishedAt'){
       openCalendar(records.get(id).finishedAt,value=>change(node,{...records.get(id),finishedAt:value},'[data-field=finishedAt]'));
@@ -275,7 +283,16 @@ function renderEditor(){
     }catch(error){notice.textContent=error.message}
   };
   $('#export').onclick=()=>download(user.id);
-  const openGameForm=bindGameForm((game,editing)=>{
+  const openGameForm=bindGameForm(selectedPlatforms,(game,editing)=>{
+    const row=records.get(game.id);
+    if(editing&&row){
+      // Assigned games use the profile selection, keeping catalog availability intact.
+      const previous=platformsFor(row);
+      if(previous.length!==game.platforms.length||previous.some(v=>!game.platforms.includes(v))){
+        setPlatforms(row,game.platforms);
+      }
+      game.platforms=editing.platforms;
+    }
     if(editing){
       draft.games[draft.games.indexOf(editing)]=game;
       const index=draft.customGames.findIndex(g=>g.id===game.id);
@@ -379,7 +396,7 @@ function newGameDialog(){
     <button class="cta" type="submit">${icon('plus-lg')} Add to draft</button>
   </form></dialog>`;
 }
-function bindGameForm(onSave){
+function bindGameForm(selectedPlatforms,onSave){
   const dialog=$('#new-game'),form=dialog.querySelector('form');
   let editing=null;
   function open(game=null){
@@ -393,7 +410,8 @@ function bindGameForm(onSave){
     if(game){
       for(const key of ['title','id','developer','year','description'])el(key).value=game[key]??'';
       el('genres').value=game.genres.join(', ');
-      form.querySelectorAll('[name=platform]').forEach(input=>input.checked=game.platforms.includes(input.value));
+      const selected=selectedPlatforms(game);
+      form.querySelectorAll('[name=platform]').forEach(input=>input.checked=selected.includes(input.value));
     }
     dialog.showModal();
   }

@@ -302,10 +302,18 @@ async function test(){
  assert.deepEqual(await download(),profile('ebi'));
  await row.locator('[data-edit]').click();
  assert.equal(await p.inputValue('#new-game [name=title]'),'God of War');
+ assert.deepEqual(await p.locator('#new-game [name=platform]:checked').evaluateAll(nodes=>nodes.map(n=>n.value)),['PS4']);
+ await p.check('#new-game [value=PS5]');
  await p.fill('#new-game [name=title]','Edited title');
  await p.click('#new-game [type=submit]');
  await p.reload();await row.waitFor();
  assert.equal(await row.locator('strong').textContent(),'Edited title');
+ assert.deepEqual(await row.locator('[data-platform-choice][aria-pressed=true]').allTextContents(),['PS4','PS5']);
+ await row.locator('[data-platform-choice=PS4]').click();
+ await row.locator('[data-edit]').click();
+ assert.deepEqual(await p.locator('#new-game [name=platform]:checked').evaluateAll(nodes=>nodes.map(n=>n.value)),['PS5']);
+ await p.keyboard.press('Escape');
+ assert(await row.locator('.row-actions button').evaluateAll(nodes=>nodes.length===3&&nodes.every(n=>n.offsetWidth===n.offsetHeight)));
  assert.deepEqual((await download()).editedGames,[{id:'gow',title:'Edited title'}]);
  await detail.reload();await detail.waitForSelector('h1');
  assert.equal(await detail.textContent('h1'),'Edited title');
