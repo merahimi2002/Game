@@ -287,6 +287,41 @@
       "rating": null,
       "finishedAt": null,
       "status": "Dropped"
+    },
+    {
+      "gameId": "origins",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Download"
+    },
+    {
+      "gameId": "odyssey",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Download"
+    },
+    {
+      "gameId": "valhalla",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Download"
+    },
+    {
+      "gameId": "mirage",
+      "platform": "PS4",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Download"
+    },
+    {
+      "gameId": "shadows",
+      "platform": "PS5",
+      "rating": null,
+      "finishedAt": null,
+      "status": "Download"
     }
   ]
 }

@@ -31,6 +31,7 @@ async function test(){
  assert(await p.locator('[data-user=ebi] .bi-check2').count());
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
+ const downloadCount=profile('ebi').library.filter(r=>r.status==='Download').length;
  const downloadIds=await p.locator('.tile:has(.labels .s4) .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id')));
  assert.deepEqual(downloadIds.slice(0,7),['ragnarok','sparta','re4classic','re5','re6','re7','re3']);
  assert.equal(downloadIds.indexOf('injustice2'),downloadIds.indexOf('injustice')+1);
@@ -42,15 +43,16 @@ async function test(){
  assert.equal(await p.locator('.filters .series-picker + #group-series').count(),1);
  await p.click('#group-series');
  assert.equal(await p.locator('#results .section-name').count(),data.series.length+1);
- assert((await p.locator('#results .section-name').first().textContent()).includes('Batman'));
- assert.deepEqual(await p.locator('#results .tiles').first().locator('.tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['asylum','arkham','knight']);
+ assert((await p.locator('#results .section-name').first().textContent()).includes('Assassin'));
+ assert.deepEqual(await p.locator('#results .tiles').first().locator('.tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['origins','odyssey','valhalla']);
+ assert.deepEqual(await p.locator('#results .section-name:has-text("Batman") + .tiles .tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['asylum','arkham','knight']);
  await p.click('#group-series');
  await filterSeries('devil');
  assert.deepEqual(await p.locator('.tile h3').allTextContents(),data.games.filter(g=>g.id.startsWith('dmc')).map(g=>g.title));
  await filterSeries('All series');
  const grouped=data.series.flatMap(s=>s.order);
  assert.equal(await p.locator('.series-toggle').count(),grouped.length);
- assert.equal(await p.locator('.labels .s4').count(),20);
+ assert.equal(await p.locator('.labels .s4').count(),downloadCount);
  for(const game of data.games.filter(g=>grouped.includes(g.id))){
    const panel=p.locator('#series-'+game.id);
    assert.equal(await panel.locator('[aria-current] span').textContent(),game.title);
@@ -102,7 +104,7 @@ async function test(){
  }
  await p.click('#Status');
  await p.click('#Status-list [value=Download]');
- assert.equal(await p.locator('.tile').count(),20);
+ assert.equal(await p.locator('.tile').count(),downloadCount);
  await p.click('#Status');
  await p.click('#Status-list [value=""]');
  await p.click('#Status');
@@ -158,7 +160,7 @@ async function test(){
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
  assert.equal(await p.locator('.crumbs a').textContent(),' Home');
- assert.equal(await p.locator('.numbers article:has-text("Download") strong').textContent(),'20');
+ assert.equal(await p.locator('.numbers article:has-text("Download") strong').textContent(),String(downloadCount));
  const finished=data.library.filter(r=>r.userId==='ebi'&&r.status==='Completed'&&r.finishedAt);
  const points=()=>p.locator('.plot .point').allTextContents();
  assert.equal(Number((await points()).at(-1)),finished.length);

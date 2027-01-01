@@ -724,6 +724,93 @@
       "description": "Pilot a custom-built Armored Core on Rubicon 3. Swap out legs, boosters and weapons between contracts as rival corporations struggle for control of a resource called Coral.",
       "cover": "Image/covers/ac6.webp",
       "background": "Image/backgrounds/ac6.webp"
+    },
+    {
+      "id": "origins",
+      "title": "Assassin’s Creed Origins",
+      "year": 2017,
+      "developer": "Ubisoft Montreal",
+      "genres": [
+        "Action RPG",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "As Bayek of Siwa, follow a trail of masked conspirators across Ptolemaic Egypt. Scout forts with Senu, explore tombs and discover how the Hidden Ones began.",
+      "cover": "Image/covers/origins.webp",
+      "background": "Image/backgrounds/origins.webp"
+    },
+    {
+      "id": "odyssey",
+      "title": "Assassin’s Creed Odyssey",
+      "year": 2018,
+      "developer": "Ubisoft Quebec",
+      "genres": [
+        "Action RPG",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "Choose Kassandra or Alexios and sail the Aegean during the Peloponnesian War. Hunt a secret cult and decide how to reunite a family divided by prophecy.",
+      "cover": "Image/covers/odyssey.webp",
+      "background": "Image/backgrounds/odyssey.webp"
+    },
+    {
+      "id": "valhalla",
+      "title": "Assassin’s Creed Valhalla",
+      "year": 2020,
+      "developer": "Ubisoft Montreal",
+      "genres": [
+        "Action RPG",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Lead Eivor and the Raven Clan from Norway to England. Build a settlement at Ravensthorpe, raid riverside strongholds and negotiate alliances across rival kingdoms.",
+      "cover": "Image/covers/valhalla.webp",
+      "background": "Image/backgrounds/valhalla.webp"
+    },
+    {
+      "id": "mirage",
+      "title": "Assassin’s Creed Mirage",
+      "year": 2023,
+      "developer": "Ubisoft Bordeaux",
+      "genres": [
+        "Stealth",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Follow Basim from the streets of Baghdad into the ranks of the Hidden Ones. Gather clues, blend into crowds and plan an escape across the rooftops before striking.",
+      "cover": "Image/covers/mirage.webp",
+      "background": "Image/backgrounds/mirage.webp"
+    },
+    {
+      "id": "shadows",
+      "title": "Assassin’s Creed Shadows",
+      "year": 2025,
+      "developer": "Ubisoft Quebec",
+      "genres": [
+        "Action RPG",
+        "Stealth"
+      ],
+      "platforms": [
+        "PS5",
+        "PC"
+      ],
+      "description": "Explore feudal Japan as Naoe and Yasuke. Slip past guards in the dark as a shinobi or confront them head-on as a samurai while a network of scouts tracks your targets.",
+      "cover": "Image/covers/shadows.webp",
+      "background": "Image/backgrounds/shadows.webp"
     }
   ],
   "series": [
@@ -798,6 +885,14 @@
         "ds1",
         "ds2",
         "ds3"
+      ]
+    },
+    {
+      "name": "Assassin’s Creed RPG Trilogy",
+      "order": [
+        "origins",
+        "odyssey",
+        "valhalla"
       ]
     }
   ]

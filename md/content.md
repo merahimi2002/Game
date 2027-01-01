@@ -49,3 +49,7 @@ ragnarok:2322010 rev2:287290 re3:952060 re4classic:254700 re5:21690 re6:221040 r
 
 - [کاور Demon’s Souls](https://upload.wikimedia.org/wikipedia/en/1/11/Demons_Souls_remake_cover_art.jpg) و [نمای بازی](https://upload.wikimedia.org/wikipedia/en/f/fe/Demon_Souls_Remake_screenshot.jpg)
 - [کاور Bloodborne](https://upload.wikimedia.org/wikipedia/en/6/68/Bloodborne_Cover_Wallpaper.jpg) و [نمای بازی](https://upload.wikimedia.org/wikipedia/en/3/36/Bloodborne_Alpha_PlayStation_4_gameplay_screenshot.png)
+
+## Assassin’s Creed
+
+شناسه‌های Steam برای کاورها و بنرها با الگوی بالا عبارت‌اند از origins:582160 odyssey:812140 valhalla:2208920 mirage:3035570 shadows:3159330. سال هر بازی به اولین انتشار اشاره دارد. در آرشیو، فقط Origins و Odyssey و Valhalla در مجموعهٔ RPG Trilogy قرار دارند.
