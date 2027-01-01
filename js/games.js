@@ -55,6 +55,7 @@ function header(){
     <a class="brand" href="index.html">${icon('controller')} Games</a>
     <a href="index.html" class="${page==='index'?'active':''}">${icon('grid-fill')} Home</a>
     <a href="stats.html" class="${page==='stats'?'active':''}">${icon('bar-chart-line-fill')} Stats</a>
+    <a href="admin.html" title="Admin" class="${page==='admin'?'active':''}">${icon('sliders')} Admin</a>
     <div class="tools">
     <button id="mode" aria-label="Switch theme">${icon(theme.mode==='dark'?'sun':'moon-stars')}</button>
     <details><summary aria-label="Color settings">${icon('palette')}</summary>
@@ -452,7 +453,7 @@ function render(id){
   slideTimer?.cancel();
   user=db.users.find(u=>u.id===id)||db.users[0];
   save('user',user.id);
-  if(page==='game'){
+  if(page==='game'||page==='admin'){
     params.set('user',user.id);history.replaceState(null,'','?'+params);
   }
   library=new Map(db.library.filter(r=>r.userId===user.id).map(r=>[r.gameId,r]));
@@ -497,10 +498,23 @@ window.addEventListener('scroll',()=>{
   if(!reduced.matches)main.style.setProperty('--shift',Math.min(42,scrollY*.12)+'px');
 },{passive:true});
 reduced.onchange=()=>{if(page==='index')banner();watch()};
-fetch('db/games.json',{cache:'no-cache'}).then(res=>{
-  if(!res.ok)throw Error('Could not load db/games.json');
-  return res.json();
-}).then(data=>{
+async function readJSON(file){
+  const response=await fetch(file,{cache:'no-cache'});
+  if(!response.ok)throw Error('Could not load '+file);
+  return response.json();
+}
+async function loadLibrary(){
+  const catalog=await readJSON('db/games.json');
+  validate({...catalog,library:[]});
+  const records=await Promise.all(catalog.users.map(async ({id})=>{
+    const file='db/users/'+id+'.json';
+    const profile=await readJSON(file);
+    if(profile.userId!==id || !Array.isArray(profile.library))throw Error('Check '+file);
+    return profile.library.map(entry=>({...entry,userId:id}));
+  }));
+  return {...catalog,library:records.flat()};
+}
+loadLibrary().then(data=>{
   games=validate(data);db=data;render(params.get('user')||read('user'));
   if(initialHash==='#collection' && page==='index'){
     history.replaceState(history.state,'',location.pathname+location.search+initialHash);

@@ -16,7 +16,9 @@ async function test(){
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on('response',r=>{if(r.status()>399)errors.push(r.url())});
+ const profile=id=>JSON.parse(fs.readFileSync('db/users/'+id+'.json'));
  const data=JSON.parse(fs.readFileSync('db/games.json'));
+ data.library=data.users.flatMap(({id})=>profile(id).library.map(row=>({...row,userId:id})));
  for(const g of data.games)for(const f of [g.cover,g.background].filter(Boolean))assert(fs.existsSync(f));
  await p.goto(url);await p.waitForSelector('.tile');
  await p.waitForTimeout(650);
@@ -117,7 +119,10 @@ async function test(){
  await p.goto(url+'stats.html');
  data.library=['Playing','Playing','Completed','Not Started','Dropped'].map((status,i)=>({userId:'ebi',gameId:data.games[i].id,status,platform:'PS4',rating:i===2?'Good':null,finishedAt:i===2?'2023-01-01':null}));
  data.library.push({userId:'dobby',gameId:'crash',status:'Playing',platform:'PS4'});
- await p.route('**/db/games.json',r=>r.fulfill({json:data}));
+ await p.route('**/db/users/*.json',r=>{
+   const userId=r.request().url().split('/').pop().split('.')[0];
+   return r.fulfill({json:{userId,library:data.library.filter(row=>row.userId===userId)}});
+ });
  await p.reload();await p.waitForSelector('.numbers');assert.equal(await p.locator('.numbers strong').first().textContent(),'5');
  await p.goto(url);await p.click('[aria-label="Next slide"]');assert.equal(await p.textContent('h1'),data.games[1].title);
  await p.click('#pause');
@@ -146,11 +151,12 @@ async function test(){
     if(process.env.DETAIL_PREVIEW)await p.screenshot({path:'details-mobile.png',fullPage:true});
   }
  }
- await p.unroute('**/db/games.json');
+ await p.unroute('**/db/users/*.json');
  const original=JSON.parse(fs.readFileSync('db/games.json'));
  const requests=[];
  p.on('request',r=>requests.push([r.method(),r.url()]));
- await p.goto(url+'admin.html?user=ebi');
+ await p.click('header a[href="admin.html"]');
+ await p.click('[data-profile=ebi]');
  const row=p.locator('[data-id="gow"]');
  await row.waitFor();
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
@@ -159,32 +165,38 @@ async function test(){
    await p.waitForTimeout(600);
    await p.screenshot({path:'editor-preview.png'});
  }
- const download=async()=>{
+ const download=async(id='ebi')=>{
    const pending=p.waitForEvent('download');
-   await p.click('#export');
+   await p.click(id==='games'?'#catalog-export':'#export');
    const file=await pending;
-   assert.match(file.suggestedFilename(),/^games-export-.*[.]json$/);
+   assert(file.suggestedFilename().startsWith(id+'-export-'));
    return JSON.parse(fs.readFileSync(await file.path()));
  };
- assert.deepEqual(await download(),original);
+ assert.deepEqual(await download(),profile('ebi'));
  await row.locator('[data-field=status]').selectOption('Completed');
  await row.locator('[data-field=finishedAt]').fill('2025-03-21');
  await row.locator('[data-rating=Good]').click();
  await p.click('[data-profile=dobby]');
- const exported=await download();
- const expected=structuredClone(original);
- Object.assign(expected.library.find(r=>r.userId==='ebi'&&r.gameId==='gow'),{status:'Completed',rating:'Good',finishedAt:'2025-03-21'});
- assert.deepEqual(exported,expected);
+ assert.deepEqual(await download('dobby'),profile('dobby'));
+ assert((await p.textContent('#notice')).includes('Pending exports: ebi'));
  await p.click('[data-profile=ebi]');
+ const expected=profile('ebi');
+ Object.assign(expected.library.find(r=>r.gameId==='gow'),{status:'Completed',rating:'Good',finishedAt:'2025-03-21'});
+ assert.deepEqual(await download(),expected);
  await row.locator('[data-undo]').click();
- assert.deepEqual(await download(),original);
+ assert.deepEqual(await download(),profile('ebi'));
  await p.click('#add-game');
  await p.fill('input[name=title]','Sample title');
  await p.fill('input[name=genres]','Action, Adventure');
  await p.click('dialog [type=submit]');
  await p.selectOption('[data-id=sample-title] [data-field=status]','Playing');
  const added=await download();
- assert.equal(added.games.length,original.games.length+1);
+ assert.equal(added.userId,'ebi');
+ assert(!added.games);
+ assert((await p.textContent('#notice')).includes('Pending exports: catalog'));
+ const catalog=await download('games');
+ assert.equal(catalog.games.length,original.games.length+1);
+ assert(!catalog.library);
  assert.equal(added.library.at(-1).gameId,'sample-title');
  assert.deepEqual(JSON.parse(fs.readFileSync('db/games.json')),original);
  assert(requests.every(([method,path])=>method==='GET'&&(path.startsWith(url)||path.startsWith('blob:'))));

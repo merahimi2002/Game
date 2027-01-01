@@ -1,0 +1,117 @@
+{
+  "userId": "dobby",
+  "library": [
+    {
+      "gameId": "rdr",
+      "platform": "PC",
+      "status": "Playing",
+      "rating": "Excellent",
+      "finishedAt": null
+    },
+    {
+      "gameId": "miles",
+      "platform": "PC",
+      "status": "Playing",
+      "rating": "Good",
+      "finishedAt": null
+    },
+    {
+      "gameId": "mk",
+      "platform": "PS4",
+      "status": "Playing",
+      "rating": "Excellent",
+      "finishedAt": null
+    },
+    {
+      "gameId": "uncharted",
+      "platform": "PS5",
+      "status": "Playing",
+      "rating": "Good",
+      "finishedAt": null
+    },
+    {
+      "gameId": "gow",
+      "platform": "PC",
+      "status": "Completed",
+      "rating": "Excellent",
+      "finishedAt": "2023-05-10"
+    },
+    {
+      "gameId": "spider",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Excellent",
+      "finishedAt": "2024-06-11"
+    },
+    {
+      "gameId": "arkham",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Good",
+      "finishedAt": "2024-07-12"
+    },
+    {
+      "gameId": "destiny",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Average",
+      "finishedAt": "2025-08-13"
+    },
+    {
+      "gameId": "blackops",
+      "platform": "PC",
+      "status": "Completed",
+      "rating": "Good",
+      "finishedAt": "2025-09-14"
+    },
+    {
+      "gameId": "crash",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Poor",
+      "finishedAt": "2026-10-15"
+    },
+    {
+      "gameId": "elden",
+      "platform": "PC",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "re4",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "gta",
+      "platform": "PS5",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "re2",
+      "platform": "PC",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "last",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "playroom",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    }
+  ]
+}

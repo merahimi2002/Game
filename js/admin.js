@@ -2,10 +2,17 @@
 
 // The editor has no write endpoint. Only its private copy is editable.
 let draft;
-let lastDownload;
-const snapshot=()=>JSON.stringify(draft);
+const downloads=new Map();
+function exportData(id){
+  const {library,...catalog}=draft;
+  if(id===null)return catalog;
+  return {userId:id,library:library.filter(row=>row.userId===id).map(({userId,...entry})=>entry)};
+}
+const snapshot=id=>JSON.stringify(exportData(id));
+const files=()=>[null,...draft.users.map(u=>u.id)];
+const pending=()=>files().filter(id=>snapshot(id)!==downloads.get(id));
 window.addEventListener('beforeunload',event=>{
-  if(draft && snapshot()!==lastDownload){
+  if(draft && pending().length){
     event.preventDefault();
     event.returnValue=true;
   }
@@ -14,7 +21,7 @@ window.addEventListener('beforeunload',event=>{
 function renderEditor(){
   if(!draft){
     draft=structuredClone(db);
-    lastDownload=snapshot();
+    for(const id of files())downloads.set(id,snapshot(id));
   }
   document.title='Library editor · Games';
   const records=new Map(draft.library.filter(row=>row.userId===user.id).map(row=>[row.gameId,row]));
@@ -22,7 +29,8 @@ function renderEditor(){
     <div class="editor-title">
       <div><h1>Library editor</h1><p>Edits stay in this tab. Export a copy before closing. The live library stays unchanged.</p></div>
       <div class="editor-actions"><button id="add-game">${icon('plus-lg')} Add game</button>
-        <button class="cta" id="export">${icon('download')} Export JSON</button></div>
+        <button id="catalog-export">${icon('collection')} Export catalog</button>
+        <button class="cta" id="export">${icon('download')} Export ${esc(user.name)}.json</button></div>
     </div>
     <div class="editor-toolbar">
       <div class="profiles" role="group" aria-label="Edit profile">${draft.users.map(u=>`<button data-profile="${u.id}" aria-pressed="${u.id===user.id}">${avatar(u)} ${esc(u.name)}</button>`).join('')}</div>
@@ -35,12 +43,16 @@ function renderEditor(){
       <div id="entries"></div>
       <p id="no-match" hidden>No matches. Try another title or status.</p>
     </div>
-    <div class="export-bar"><span role="status" id="notice"></span><span>Full JSON · All profiles included</span></div>
+    <div class="export-bar"><span role="status" id="notice"></span><span>Profile file · db/users/${user.id}.json</span></div>
     ${newGameDialog()}`;
   const entries=$('#entries');
   const notice=$('#notice');
-  function updateNotice(){
-    notice.textContent=snapshot()!==lastDownload?'Draft changes · Export to keep them':'No pending changes';
+  function updateNotice(message=''){
+    const changes=pending();
+    const names=changes.map(id=>id===null?'catalog':id).join(', ');
+    notice.textContent=message+(changes.length?'Pending exports: '+names:'No pending changes');
+    $('#catalog-export').classList.toggle('pending',changes.includes(null));
+    main.querySelectorAll('[data-profile]').forEach(b=>b.classList.toggle('pending',changes.includes(b.dataset.profile)));
   }
   function filter(){
     const query=$('input[type=search]').value.trim().toLowerCase();
@@ -117,19 +129,21 @@ function renderEditor(){
   $('input[type=search]').oninput=filter;
   $('#show-status').onchange=filter;
   main.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>render(b.dataset.profile));
-  $('#export').onclick=()=>{
+  function download(id){
     try{
       validate(draft);
-      const blob=new Blob([JSON.stringify(draft,null,2)+'\n'],{type:'application/json'});
+      const blob=new Blob([JSON.stringify(exportData(id),null,2)+'\n'],{type:'application/json'});
       const anchor=document.createElement('a');
       anchor.href=URL.createObjectURL(blob);
-      anchor.download='games-export-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+      anchor.download=(id===null?'games':id)+'-export-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
       anchor.click();
       setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
-      lastDownload=snapshot();
-      notice.textContent='Download requested · Check your downloads for '+anchor.download;
+      downloads.set(id,snapshot(id));
+      updateNotice('Download requested: '+anchor.download+' · ');
     }catch(error){notice.textContent=error.message}
   };
+  $('#export').onclick=()=>download(user.id);
+  $('#catalog-export').onclick=()=>download(null);
   bindNewGame(game=>{
     draft.games.unshift(game);
     entries.prepend(makeRow(game));
@@ -144,7 +158,7 @@ function renderEditor(){
 function newGameDialog(){
   return `<dialog id="new-game" aria-labelledby="add-title"><form>
     <div class="dialog-title"><h2 id="add-title">Add game</h2><button type="button" aria-label="Close">${icon('x-lg')}</button></div>
-    <p>Add a title to the shared catalog, then choose a status in the editor.</p>
+    <p>Export the catalog after adding a title. Export your profile separately to keep your progress.</p>
     <div class="game-form">
       <label>Title<input name="title" required maxlength="160" autofocus></label>
       <label>Unique ID<input name="id" pattern="[a-zA-Z0-9_\\-]+" placeholder="game-id" required></label>
