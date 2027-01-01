@@ -1,0 +1,45 @@
+// Run with Playwright and Chrome installed. Test data only exists in the browser.
+const {chromium}=require('playwright'), assert=require('node:assert'),fs=require('node:fs');
+const server=require('node:http').createServer((req,res)=>{
+ const name=new URL(req.url,'http://localhost').pathname.slice(6)||'index.html';
+ if(!/^[a-z0-9_./-]+$/i.test(name)||name.includes('..')||!fs.existsSync(name)){res.writeHead(404);res.end();return}
+ const types={html:'text/html',css:'text/css',js:'text/javascript',json:'application/json',webp:'image/webp',svg:'image/svg+xml'};
+ res.setHeader('Content-Type',types[name.split('.').pop()]||'application/octet-stream');
+ fs.createReadStream(name).pipe(res);
+});
+async function test(){
+ const b=await chromium.launch({channel:'chrome'});
+ try{
+ const p=await b.newPage({viewport:{width:1380,height:920}});
+ p.setDefaultTimeout(4000);
+ const url='http://127.0.0.1:'+server.address().port+'/Game/';
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('response',r=>{if(r.status()>399)errors.push(r.url())});
+ const data=JSON.parse(fs.readFileSync('db/games.json'));
+ for(const g of data.games)for(const f of [g.cover,g.background].filter(Boolean))assert(fs.existsSync(f));
+ await p.goto(url);await p.waitForSelector('.tile');
+ await p.waitForTimeout(650);
+ if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
+ assert.equal(await p.locator('.tile').count(),data.games.length);
+ await p.fill('[type=search]','resident evil');assert.equal(await p.locator('.tile').count(),2);
+ await p.locator('.series summary').first().click();
+ await p.locator('.series a').first().click();await p.waitForSelector('.about');
+ await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
+ assert.equal(await p.getAttribute('html','data-theme'),'light');
+ data.library=['Playing','Playing','Completed','Not Started','Dropped'].map((status,i)=>({userId:'ebi',gameId:data.games[i].id,status,platform:'PS4',rating:i===2?'Good':null,finishedAt:i===2?'2023-01-01':null}));
+ data.library.push({userId:'dobby',gameId:'crash',status:'Playing',platform:'PS4'});
+ await p.route('**/db/games.json',r=>r.fulfill({json:data}));
+ await p.reload();await p.waitForSelector('.numbers');assert.equal(await p.locator('.numbers strong').first().textContent(),'5');
+ await p.goto(url);await p.click('[aria-label="Next slide"]');assert.equal(await p.textContent('h1'),data.games[1].title);
+ await p.click('header details:last-child summary');await p.click('[data-user=dobby]');
+ assert((await p.textContent('h1')).includes('Crash'));
+ await p.setViewportSize({width:375,height:810});
+ for(const path of ['index.html','stats.html','game.html?id=spider','game.html?id=missing']){
+  await p.goto(url+path);await p.waitForSelector('h1');
+  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),path);
+ }
+ assert.deepEqual(errors,[]);console.log('PASS');
+ }finally{await b.close()}
+}
+server.listen(0,'127.0.0.1',()=>test().finally(()=>server.close()));

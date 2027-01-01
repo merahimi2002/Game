@@ -1,0 +1,312 @@
+{
+  "platforms": [
+    "PS4",
+    "PS5",
+    "PC"
+  ],
+  "users": [
+    {
+      "id": "ebi",
+      "name": "ebi",
+      "avatar": null
+    },
+    {
+      "id": "dobby",
+      "name": "dobby",
+      "avatar": null
+    }
+  ],
+  "games": [
+    {
+      "id": "gow",
+      "title": "God of War",
+      "year": 2018,
+      "developer": "Santa Monica Studio",
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "Kratos and his son Atreus carry a final wish across the Norse realms. Their journey turns a frost-covered axe and a boy’s bow into two halves of the same fighting style.",
+      "cover": "Image/covers/gow.webp",
+      "background": "Image/backgrounds/gow.webp"
+    },
+    {
+      "id": "elden",
+      "title": "Elden Ring",
+      "year": 2022,
+      "developer": "FromSoftware",
+      "genres": [
+        "RPG",
+        "Action"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Ride across the Lands Between as a Tarnished seeking the scattered shards of the Elden Ring. Follow the light of grace or wander into a cave and discover a path of your own.",
+      "cover": "Image/covers/elden.webp",
+      "background": "Image/backgrounds/elden.webp"
+    },
+    {
+      "id": "rdr",
+      "title": "Red Dead Redemption 2",
+      "year": 2018,
+      "developer": "Rockstar Games",
+      "genres": [
+        "Western",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PC"
+      ],
+      "description": "Arthur Morgan rides with the Van der Linde gang as the American frontier closes around them. Between robberies, return to camp to hunt, trade stories and decide what loyalty means.",
+      "cover": "Image/covers/rdr.webp",
+      "background": "Image/backgrounds/rdr.webp"
+    },
+    {
+      "id": "spider",
+      "title": "Marvel's Spider-Man",
+      "year": 2018,
+      "developer": "Insomniac Games",
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "An experienced Peter Parker balances life in a research lab with the demands of defending New York. Swing between skyscrapers and turn the city itself into a playground for aerial combat.",
+      "cover": "Image/covers/spider.webp",
+      "background": "Image/backgrounds/spider.webp"
+    },
+    {
+      "id": "re4",
+      "title": "Resident Evil 4",
+      "year": 2023,
+      "developer": "Capcom",
+      "genres": [
+        "Horror",
+        "Action"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Leon Kennedy travels to a remote European village to rescue the president’s daughter. Parry attacks, manage a cramped attaché case and find a way through the hostile countryside.",
+      "cover": "Image/covers/re4.webp",
+      "background": "Image/backgrounds/re4.webp"
+    },
+    {
+      "id": "crash",
+      "title": "Crash Team Racing Nitro-Fueled",
+      "year": 2019,
+      "developer": "Beenox",
+      "genres": [
+        "Racing",
+        "Arcade"
+      ],
+      "platforms": [
+        "PS4"
+      ],
+      "description": "Race through jungle ruins and futuristic tracks in a rebuilt kart classic. Chain three boosts into a drift and hold on to that speed through the next bend.",
+      "cover": "Image/covers/crash.webp",
+      "background": null
+    },
+    {
+      "id": "arkham",
+      "title": "Batman: Return to Arkham – Arkham City",
+      "year": 2016,
+      "developer": "Rocksteady Studios / Virtuos",
+      "genres": [
+        "Action",
+        "Stealth"
+      ],
+      "platforms": [
+        "PS4"
+      ],
+      "description": "Inside a prison built across a district of Gotham, Batman investigates a plan known as Protocol 10. Glide between rooftops, study patrols and strike from the shadows.",
+      "cover": "Image/covers/arkham.webp",
+      "background": "Image/backgrounds/arkham.webp"
+    },
+    {
+      "id": "blackops",
+      "title": "Call of Duty: Black Ops",
+      "year": 2010,
+      "developer": "Treyarch",
+      "genres": [
+        "Shooter",
+        "Action"
+      ],
+      "platforms": [
+        "PC"
+      ],
+      "description": "Interrogators ask Alex Mason to explain a sequence of numbers. His memories lead through covert Cold War operations from Cuba to Vietnam.",
+      "cover": "Image/covers/blackops.webp",
+      "background": "Image/backgrounds/blackops.webp"
+    },
+    {
+      "id": "destiny",
+      "title": "Destiny",
+      "year": 2014,
+      "developer": "Bungie",
+      "genres": [
+        "Shooter",
+        "RPG"
+      ],
+      "platforms": [
+        "PS4"
+      ],
+      "description": "A small companion called a Ghost brings you back to life outside the walls of humanity’s last city. Choose a Guardian class and venture beyond Earth in search of lost technology.",
+      "cover": "Image/covers/destiny.webp",
+      "background": null
+    },
+    {
+      "id": "gta",
+      "title": "Grand Theft Auto V",
+      "year": 2013,
+      "developer": "Rockstar North",
+      "genres": [
+        "Action",
+        "Open World"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Switch between Franklin, Michael and Trevor across Los Santos and Blaine County. Assemble a crew and choose how to approach a series of increasingly ambitious heists.",
+      "cover": "Image/covers/gta.webp",
+      "background": "Image/backgrounds/gta.webp"
+    },
+    {
+      "id": "miles",
+      "title": "Marvel's Spider-Man: Miles Morales",
+      "year": 2020,
+      "developer": "Insomniac Games",
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "As winter settles over Harlem, Miles Morales takes on the responsibility of protecting New York. Blend camouflage with bioelectric attacks to develop a style of his own.",
+      "cover": "Image/covers/miles.webp",
+      "background": "Image/backgrounds/miles.webp"
+    },
+    {
+      "id": "mk",
+      "title": "Mortal Kombat 11",
+      "year": 2019,
+      "developer": "NetherRealm Studios",
+      "genres": [
+        "Fighting",
+        "Arcade"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "A collision of timelines brings younger and older versions of familiar fighters face to face. Build a move set, practice counters and challenge opponents in the Towers of Time.",
+      "cover": "Image/covers/mk.webp",
+      "background": "Image/backgrounds/mk.webp"
+    },
+    {
+      "id": "re2",
+      "title": "Resident Evil 2",
+      "year": 2019,
+      "developer": "Capcom",
+      "genres": [
+        "Horror",
+        "Survival"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Leon Kennedy and Claire Redfield arrive in Raccoon City during an outbreak. Explore the police station from two perspectives, solving puzzles while rationing ammunition.",
+      "cover": "Image/covers/re2.webp",
+      "background": "Image/backgrounds/re2.webp"
+    },
+    {
+      "id": "last",
+      "title": "The Last of Us Remastered",
+      "year": 2014,
+      "developer": "Naughty Dog",
+      "genres": [
+        "Adventure",
+        "Survival"
+      ],
+      "platforms": [
+        "PS4"
+      ],
+      "description": "Joel is hired to escort Ellie out of a quarantine zone. A short assignment becomes a journey across an overgrown America where every encounter demands a choice between stealth and confrontation.",
+      "cover": "Image/covers/last.webp",
+      "background": "Image/backgrounds/last.webp"
+    },
+    {
+      "id": "playroom",
+      "title": "The Playroom",
+      "year": 2013,
+      "developer": "Japan Studio",
+      "genres": [
+        "Party",
+        "Augmented Reality"
+      ],
+      "platforms": [
+        "PS4"
+      ],
+      "description": "The PlayStation Camera brings a crowd of tiny robots into your living room. Use the DualShock 4 touchpad and light bar to play with them in augmented reality.",
+      "cover": "Image/covers/playroom.webp",
+      "background": null
+    },
+    {
+      "id": "uncharted",
+      "title": "Uncharted 4: A Thief’s End",
+      "year": 2016,
+      "developer": "Naughty Dog",
+      "genres": [
+        "Adventure",
+        "Action"
+      ],
+      "platforms": [
+        "PS4",
+        "PS5",
+        "PC"
+      ],
+      "description": "Nathan Drake leaves retirement when his brother returns with a lead on a pirate fortune. Decipher clues, climb sea cliffs and trace the expedition of Henry Avery.",
+      "cover": "Image/covers/uncharted.webp",
+      "background": "Image/backgrounds/uncharted.webp"
+    }
+  ],
+  "library": [],
+  "series": [
+    {
+      "name": "Marvel's Spider-Man",
+      "order": [
+        "spider",
+        "miles"
+      ]
+    },
+    {
+      "name": "Resident Evil",
+      "order": [
+        "re2",
+        "re4"
+      ]
+    }
+  ]
+}
