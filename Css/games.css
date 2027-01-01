@@ -80,6 +80,8 @@ option{background:var(--surface)}
 h3{font-size:18px;letter-spacing:-.025em}
 .meta,.back,footer,.empty,.about p,.panel p{color:var(--muted)}
 .meta,.series{font-size:13px;margin-top:7px}
+.card-stars{display:inline-flex;gap:2px;line-height:1;white-space:nowrap}
+.card-stars .bi-star{color:color-mix(in srgb,var(--second) 42%,white)}
 .bi-star-fill{color:color-mix(in srgb,var(--first) 72%,white)}
 .series{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
 .series summary span{margin-left:auto}

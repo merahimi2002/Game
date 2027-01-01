@@ -92,6 +92,13 @@ function series(g){
     ${s.order.map(id=>`<a href="${link(games.get(id))}">${esc(games.get(id).title)} ${badge(library.get(id))}</a>`).join('')}
     </details><progress aria-label="Series completed" value="${n}" max="${s.order.length}"></progress>`;
 }
+const starCounts={Excellent:5,Good:4,Average:3,Poor:1};
+function cardStars(rating){
+  if(!rating)return '';
+  const filled=starCounts[rating];
+  const label=`${rating} · ${filled} out of 5`;
+  return `<span class="card-stars" role="img" aria-label="${label}" title="${label}">${icon('star-fill').repeat(filled)}${icon('star').repeat(5-filled)}</span>`;
+}
 function card(g){
   const r=library.get(g.id), panel=series(g);
   return `<article class="tile reveal">
@@ -100,7 +107,7 @@ function card(g){
     <div class="info"><div class="caption">
     <h3><a href="${link(g)}">${esc(g.title)}</a></h3>
     ${panel?`<button class="series-toggle" aria-expanded="false" aria-controls="series-${g.id}" aria-label="Toggle series for ${esc(g.title)}" title="Show series">${icon('layers-fill')}</button>`:''}
-    <div class="meta">${esc(g.genres[0])} · ${esc(g.year)} ${r?.rating?`<span>${icon('star-fill')} ${r.rating}</span>`:''}</div>
+    <div class="meta">${esc(g.genres[0])} · ${esc(g.year)} ${cardStars(r?.rating)}</div>
     </div>${panel}</div></article>`;
 }
 function toggleSeries(button,open){

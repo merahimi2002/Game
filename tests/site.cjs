@@ -22,6 +22,12 @@ async function test(){
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
  assert.equal(await p.locator('.tile').count(),data.games.length);
+ for(const [rating,count] of Object.entries({Excellent:5,Good:4,Average:3,Poor:1})){
+   const stars=p.locator('.card-stars[aria-label^="'+rating+'"]').first();
+   assert.equal(await stars.locator('.bi-star-fill').count(),count);
+   assert.equal(await stars.locator('.bi-star').count(),5-count);
+ }
+ assert.equal(await p.locator('.tile:has(.labels .s2) .card-stars').count(),0);
  const accents=()=>p.evaluate(()=>['.labels small','.badge-status','.section-name small','.bi-star-fill'].map(selector=>{
    const style=getComputedStyle(document.querySelector(selector));
    return style.backgroundImage+style.color;
@@ -111,6 +117,3 @@ async function test(){
  }finally{await b.close()}
 }
 server.listen(0,'127.0.0.1',()=>test().finally(()=>server.close()));
-
-
-
