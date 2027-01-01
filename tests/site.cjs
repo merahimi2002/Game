@@ -40,13 +40,17 @@ async function test(){
    await p.fill('.filters .series-search input',term);
    await p.keyboard.press('Enter');
  };
- assert.equal(await p.locator('.filters .series-picker + #group-series').count(),1);
+ assert.equal(await p.locator('.filters .series-menu #group-series').count(),1);
+ await p.click('#Series');
  await p.click('#group-series');
+ assert.equal(await p.getAttribute('#Series','aria-expanded'),'false');
  assert.equal(await p.locator('#results .section-name').count(),data.series.length+1);
  assert((await p.locator('#results .section-name').first().textContent()).includes('Assassin'));
  assert.deepEqual(await p.locator('#results .tiles').first().locator('.tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['origins','odyssey','valhalla']);
  assert.deepEqual(await p.locator('#results .section-name:has-text("Batman") + .tiles .tile .art').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('id'))),['asylum','arkham','knight']);
+ await p.click('#Series');
  await p.click('#group-series');
+ assert.equal(await p.getAttribute('#Series','aria-expanded'),'false');
  await filterSeries('devil');
  assert.deepEqual(await p.locator('.tile h3').allTextContents(),data.games.filter(g=>g.id.startsWith('dmc')).map(g=>g.title));
  await filterSeries('All series');

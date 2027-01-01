@@ -267,6 +267,9 @@ function seriesPicker(id){
     </button>
     <div class="series-menu" hidden>
       <div class="series-search">${icon('search')}<input type="text" autocomplete="off" placeholder="Search series…" aria-label="Search series" aria-controls="${id}-list"></div>
+      ${page==='index'&&id==='Series'?`<button type="button" id="group-series" aria-pressed="false">
+        ${icon('sort-down')} Group by series ${icon('check2')}
+      </button>`:''}
       <div role="listbox" id="${id}-list" aria-label="Series"></div>
       <small hidden>No matching series</small>
     </div>
@@ -375,7 +378,6 @@ function libraryFilters(statusOptions){
   return `<div class="filters">
     <label class="search">${icon('search')}<input type="search" aria-label="Search games" placeholder="Search games…"></label>
     ${select('Status',statusOptions)}${select('Platform',db.platforms)}${select('Rating',ratings)}${seriesPicker('Series')}
-    ${page==='index'?`<button type="button" id="group-series" aria-pressed="false">${icon('sort-down')} Group by series</button>`:''}
   </div>`;
 }
 // Keep the first catalog position of each series within a status.
@@ -439,6 +441,7 @@ function home(){
   $('#group-series').onclick=e=>{
     const button=e.currentTarget;
     button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+    closePicker(button.closest('.picker'),true);
     filter();
   };
   document.querySelectorAll('.filters .picker:not(.series-picker)').forEach(el=>bindPicker(el,filter));

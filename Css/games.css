@@ -558,10 +558,14 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
 .tile .release-list i{color:var(--first)}
 .library-heading{margin:22px 0 12px}
 
-#group-series,.series-search{display:flex;align-items:center;gap:10px}
-#group-series{height:44px;justify-content:center;white-space:nowrap;font-size:13px;font-weight:600;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--glow)}
-#group-series:hover{border-color:var(--second)}
-#group-series[aria-pressed=true]{background:var(--blend);color:var(--ink)}
+.series-search{display:flex;align-items:center;gap:10px}
+#group-series{width:100%;padding:10px;border-radius:10px;margin-bottom:5px;font-weight:600}
+#group-series:hover,#group-series:focus-visible{background:var(--line)}
+#group-series .bi-sort-down{color:var(--second)}
+#group-series .bi-check2{margin-left:auto;visibility:hidden}
+#group-series[aria-pressed=true],.series-picker:has(#group-series[aria-pressed=true])>#Series{background:var(--glow);border-color:var(--second)}
+#group-series[aria-pressed=true] .bi-check2{visibility:visible;color:var(--first)}
+.series-picker:has(#group-series[aria-pressed=true])>#Series::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--second);flex:none}
 .series-menu{width:min(305px,88vw);z-index:6}
 .series-menu [role=listbox]{max-height:min(245px,32vh);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .series-search{padding:0 10px;margin-bottom:5px;border-bottom:1px solid var(--line);color:var(--second)}
@@ -586,7 +590,6 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
   .filters .picker>button i:first-child{display:inline}
   .filters .picker:has(#Platform)>[role=listbox]{left:auto;right:0;transform:none}
   .filters .picker:has(#Rating)>[role=listbox]{left:0;right:auto}
-  #group-series{flex:1 1 100%;font-size:12px;padding:8px;gap:5px}
 }
 
 @media(min-width:901px) and (max-width:1100px){#collection .filters .search{flex-basis:100%}#collection .filters .picker{flex:1}#collection .filters .picker>button{width:100%;max-width:none}}
