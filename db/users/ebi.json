@@ -150,7 +150,7 @@
     },
     {
       "gameId": "asylum",
-      "platform": "PC",
+      "platform": "PS4",
       "status": "Download",
       "rating": null,
       "finishedAt": null
@@ -180,14 +180,14 @@
       "gameId": "dmc3",
       "platform": "PC",
       "rating": "Good",
-      "finishedAt": "2026",
+      "finishedAt": "2025-01-02",
       "status": "Completed"
     },
     {
       "gameId": "dmc4",
-      "platform": "PS4",
+      "platform": "PC",
       "rating": "Excellent",
-      "finishedAt": "2026",
+      "finishedAt": "2025-04-02",
       "status": "Completed"
     },
     {
