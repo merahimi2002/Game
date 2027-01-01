@@ -96,7 +96,7 @@ function card(g){
   const r=library.get(g.id), panel=series(g);
   return `<article class="tile reveal">
     <a class="art" href="${link(g)}" aria-label="${esc(g.title)}"><span>${esc(g.title)}</span>${image(g.cover)}
-    <div class="labels"><small>${esc(r?.platform||g.platforms[0])}</small>${badge(r)}</div></a>
+    <div class="labels"><small data-platform="${esc(r?.platform||g.platforms[0])}">${esc(r?.platform||g.platforms[0])}</small>${badge(r)}</div></a>
     <div class="info"><div class="caption">
     <h3><a href="${link(g)}">${esc(g.title)}</a></h3>
     ${panel?`<button class="series-toggle" aria-expanded="false" aria-controls="series-${g.id}" aria-label="Toggle series for ${esc(g.title)}" title="Show series">${icon('layers-fill')}</button>`:''}
@@ -186,8 +186,57 @@ function banner(){
   document.onvisibilitychange=schedule;
   schedule();
 }
+function select(name,values){
+  const symbol={Status:'activity',Platform:'controller',Rating:'star'}[name];
+  return `<div class="picker">
+    <button type="button" id="${name}" aria-label="${name}" aria-expanded="false" aria-haspopup="listbox" aria-controls="${name}-list">
+      ${icon(symbol)}<span>${name}</span>${icon('chevron-down')}
+    </button>
+    <div role="listbox" id="${name}-list" aria-label="${name}" hidden>
+      ${['',...values].map((v,i)=>`<button role="option" tabindex="-1" aria-selected="${i===0}" value="${esc(v)}">
+        ${icon(i?symbol:'grid')}${esc(v||'All '+({Status:'statuses',Platform:'platforms',Rating:'ratings'})[name])}${icon('check2')}
+      </button>`).join('')}
+    </div></div>`;
+}
+function closePicker(picker,focus=false){
+  const trigger=picker.firstElementChild;
+  trigger.setAttribute('aria-expanded','false');
+  picker.lastElementChild.hidden=true;
+  if(focus)trigger.focus({preventScroll:true});
+}
+document.addEventListener('click',event=>{
+  document.querySelectorAll('.picker').forEach(el=>{if(!el.contains(event.target))closePicker(el)});
+});
+function bindPicker(picker,filter){
+  const [trigger,list]=picker.children;
+  const options=[...list.children];
+  function choose(option){
+    trigger.value=option.value;
+    trigger.querySelector('span').textContent=option.value||trigger.id;
+    trigger.setAttribute('aria-label',trigger.id+(option.value?': '+option.value:''));
+    options.forEach(el=>el.setAttribute('aria-selected',String(el===option)));
+    closePicker(picker,true);
+    filter();
+  }
+  function open(){
+    list.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+    list.querySelector('[aria-selected=true]').focus({preventScroll:true});
+  }
+  trigger.onclick=()=>list.hidden?open():closePicker(picker);
+  options.forEach(el=>el.onclick=()=>choose(el));
+  picker.onfocusout=e=>{if(!picker.contains(e.relatedTarget))closePicker(picker)};
+  picker.onkeydown=e=>{
+    if(e.key==='Escape'){closePicker(picker,true);return}
+    const i=options.indexOf(e.target);
+    const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:options.length-1}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();
+    if(list.hidden)open();
+    else options[(next+options.length)%options.length].focus();
+  };
+}
 function home(){
-  const select=(name,values)=>`<select aria-label="${name}" id="${name}"><option value="">${name}</option>${values.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`;
   main.innerHTML=`<section class="hero" aria-label="Featured games"></section>
     <section id="collection"><div class="bar"><h2>All games <small id="count"></small></h2><div class="filters">
     <label class="search">${icon('search')}<input type="search" aria-label="Search games" placeholder="Search games…"></label>
@@ -204,17 +253,36 @@ function home(){
         && (!$('#Rating').value||r?.rating===$('#Rating').value);
     });
     $('#count').textContent=list.length;
+    if(!list.length){
+      $('#results').innerHTML=`<div class="no-results"><span>${icon('search')}</span>
+        <h3 role="status">No games found</h3>
+        <p>${query?'No matches for “'+esc($('input[type=search]').value.trim())+'”. ':''}Try another title or clear your filters.</p>
+        <button class="cta">${icon('arrow-counterclockwise')} Clear search & filters</button></div>`;
+      $('.no-results button').onclick=()=>{
+        document.querySelectorAll('.picker').forEach(el=>{
+          const trigger=el.firstElementChild;
+          trigger.value='';
+          trigger.setAttribute('aria-label',trigger.id);
+          trigger.querySelector('span').textContent=trigger.id;
+          el.querySelectorAll('[role=option]').forEach(opt=>opt.setAttribute('aria-selected',String(!opt.value)));
+        });
+        const input=$('input[type=search]');
+        input.value='';input.focus();filter();
+      };
+      return;
+    }
     if(query){
-      $('#results').innerHTML=list.length?`<div class="tiles">${list.map(card).join('')}</div>`:'<p class="empty">No games match these filters.</p>';
+      $('#results').innerHTML=`<div class="tiles">${list.map(card).join('')}</div>`;
       watch();
       return;
     }
     $('#results').innerHTML=[...statuses,undefined].map(status=>{
       const group=list.filter(g=>library.get(g.id)?.status===status);
       return group.length?`${library.size?`<h3 class="section-name"><i class="dot s${statuses.indexOf(status)}"></i>${status||'Unassigned'} <small>${group.length}</small></h3>`:''}<div class="tiles">${group.map(card).join('')}</div>`:'';
-    }).join('')||'<p class="empty">No games match these filters.</p>';
+    }).join('');
     watch();
   }
+  document.querySelectorAll('.picker').forEach(el=>bindPicker(el,filter));
   $('.bar').oninput=filter;
   filter();
 }
