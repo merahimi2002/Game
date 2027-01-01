@@ -502,3 +502,6 @@ footer a:hover{color:var(--text);transform:translateY(-2px)}
   .related-card>.bi{font-size:12px}
 }
 @media(max-width:380px){header nav.wrap{gap:8px;width:95%}.tools{gap:4px}header .brand{font-size:17px}}
+.menu .profile-admin{margin-top:16px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--glow);font-size:14px}
+.profile-admin .bi-chevron-right{margin-left:auto;font-size:11px}
+.menu .profile-admin:hover,.menu .profile-admin[aria-current]{background:var(--first);color:var(--ink)}

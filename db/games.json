@@ -6,6 +6,11 @@
   ],
   "users": [
     {
+      "id": "gust",
+      "name": "gust",
+      "avatar": null
+    },
+    {
       "id": "ebi",
       "name": "ebi",
       "avatar": null

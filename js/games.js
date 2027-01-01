@@ -55,15 +55,16 @@ function header(){
     <a class="brand" href="index.html">${icon('controller')} Games</a>
     <a href="index.html" class="${page==='index'?'active':''}">${icon('grid-fill')} Home</a>
     <a href="stats.html" class="${page==='stats'?'active':''}">${icon('bar-chart-line-fill')} Stats</a>
-    <a href="admin.html" title="Admin" class="${page==='admin'?'active':''}">${icon('sliders')} Admin</a>
     <div class="tools">
     <button id="mode" aria-label="Switch theme">${icon(theme.mode==='dark'?'sun':'moon-stars')}</button>
     <details><summary aria-label="Color settings">${icon('palette')}</summary>
     <section class="menu"><strong>Theme colors</strong><div class="swatches">${palettes.map(([a,b],i)=>`<button data-palette="${i}" aria-label="Palette ${i+1}" style="background:linear-gradient(120deg,${a},${b})"></button>`).join('')}</div>
     ${theme.colors.map((c,i)=>`<label>${i?'Secondary':'Primary'} <input type="color" value="${c}"></label>`).join('')}
     <button class="reset" data-palette="0">${icon('arrow-counterclockwise')} Reset colors</button></section></details>
-    <details><summary>${avatar(user)} <span>${esc(user.name)}</span> ${icon('chevron-down')}</summary>
-    <section class="menu"><strong>Profiles</strong>${db.users.map(u=>`<button data-user="${u.id}">${avatar(u)} ${esc(u.name)} ${user===u?icon('check2'):''}</button>`).join('')}</section></details></div></nav>`;
+    <details><summary aria-label="Profiles: ${esc(user.name)}">${avatar(user)} <span>${esc(user.name)}</span> ${icon('chevron-down')}</summary>
+    <section class="menu"><strong>Profiles</strong>${db.users.map(u=>`<button data-user="${u.id}">${avatar(u)} ${esc(u.name)} ${user===u?icon('check2'):''}</button>`).join('')}
+    <a class="profile-admin" href="admin.html" ${page==='admin'?'aria-current="page"':''}>${icon('sliders')} Admin ${icon('chevron-right')}</a>
+    </section></details></div></nav>`;
   $('#mode').onclick=()=>{theme.mode=theme.mode==='dark'?'light':'dark';applyTheme();header();$('#mode').focus()};
   document.querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>render(b.dataset.user));
   document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{
@@ -451,10 +452,10 @@ function stats(){
 }
 function render(id){
   slideTimer?.cancel();
-  user=db.users.find(u=>u.id===id)||db.users[0];
+  user=db.users.find(u=>u.id===id)||db.users.find(u=>u.id==='gust')||db.users[0];
   save('user',user.id);
-  if(page==='game'||page==='admin'){
-    params.set('user',user.id);history.replaceState(null,'','?'+params);
+  if(page==='game'||page==='admin'||params.has('user')){
+    params.set('user',user.id);history.replaceState(null,'','?'+params+location.hash);
   }
   library=new Map(db.library.filter(r=>r.userId===user.id).map(r=>[r.gameId,r]));
   try{theme=JSON.parse(read(user.id))}catch{theme=null}
@@ -515,7 +516,9 @@ async function loadLibrary(){
   return {...catalog,library:records.flat()};
 }
 loadLibrary().then(data=>{
-  games=validate(data);db=data;render(params.get('user')||read('user'));
+  games=validate(data);db=data;
+  const requested=params.get('user');
+  render(data.users.some(u=>u.id===requested)?requested:read('user'));
   if(initialHash==='#collection' && page==='index'){
     history.replaceState(history.state,'',location.pathname+location.search+initialHash);
     requestAnimationFrame(()=>scrollToSection(initialHash));

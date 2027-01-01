@@ -1,0 +1,117 @@
+{
+  "userId": "gust",
+  "library": [
+    {
+      "gameId": "gow",
+      "platform": "PS4",
+      "status": "Playing",
+      "rating": "Good",
+      "finishedAt": null
+    },
+    {
+      "gameId": "elden",
+      "platform": "PC",
+      "status": "Playing",
+      "rating": "Good",
+      "finishedAt": null
+    },
+    {
+      "gameId": "rdr",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Excellent",
+      "finishedAt": "2025-04-21"
+    },
+    {
+      "gameId": "spider",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Excellent",
+      "finishedAt": "2023-06-02"
+    },
+    {
+      "gameId": "re4",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "crash",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Average",
+      "finishedAt": "2025-01-06"
+    },
+    {
+      "gameId": "arkham",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "blackops",
+      "platform": "PC",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "destiny",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "gta",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "miles",
+      "platform": "PS5",
+      "status": "Playing",
+      "rating": "Good",
+      "finishedAt": null
+    },
+    {
+      "gameId": "mk",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Good",
+      "finishedAt": "2025-12-03"
+    },
+    {
+      "gameId": "re2",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Good",
+      "finishedAt": "2024-02-15"
+    },
+    {
+      "gameId": "last",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Excellent",
+      "finishedAt": "2026-03-12"
+    },
+    {
+      "gameId": "playroom",
+      "platform": "PS4",
+      "status": "Not Started",
+      "rating": null,
+      "finishedAt": null
+    },
+    {
+      "gameId": "uncharted",
+      "platform": "PS4",
+      "status": "Completed",
+      "rating": "Excellent",
+      "finishedAt": "2024-10-08"
+    }
+  ]
+}

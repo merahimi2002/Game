@@ -21,6 +21,13 @@ async function test(){
  data.library=data.users.flatMap(({id})=>profile(id).library.map(row=>({...row,userId:id})));
  for(const g of data.games)for(const f of [g.cover,g.background].filter(Boolean))assert(fs.existsSync(f));
  await p.goto(url);await p.waitForSelector('.tile');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('games:user')),'gust');
+ assert.equal(await p.locator('header nav > a[href="admin.html"]').count(),0);
+ await p.click('header details:last-child summary');
+ await p.click('[data-user=ebi]');
+ await p.reload();await p.waitForSelector('.tile');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('games:user')),'ebi');
+ assert(await p.locator('[data-user=ebi] .bi-check2').count());
  await p.waitForTimeout(650);
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW});
  assert.equal(await p.locator('.tile').count(),data.games.length);
@@ -155,7 +162,8 @@ async function test(){
  const original=JSON.parse(fs.readFileSync('db/games.json'));
  const requests=[];
  p.on('request',r=>requests.push([r.method(),r.url()]));
- await p.click('header a[href="admin.html"]');
+ await p.click('header details:last-child summary');
+ await p.click('header .menu a[href="admin.html"]');
  await p.click('[data-profile=ebi]');
  const row=p.locator('[data-id="gow"]');
  await row.waitFor();
@@ -173,6 +181,9 @@ async function test(){
    return JSON.parse(fs.readFileSync(await file.path()));
  };
  assert.deepEqual(await download(),profile('ebi'));
+ await p.click('[data-profile=gust]');
+ assert.deepEqual(await download('gust'),profile('gust'));
+ await p.click('[data-profile=ebi]');
  await row.locator('[data-field=status]').selectOption('Completed');
  await row.locator('[data-field=finishedAt]').fill('2025-03-21');
  await row.locator('[data-rating=Good]').click();
