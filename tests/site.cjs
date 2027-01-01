@@ -10,7 +10,8 @@ const server=require('node:http').createServer((req,res)=>{
 async function test(){
  const b=await chromium.launch({channel:'chrome'});
  try{
- const p=await b.newPage({viewport:{width:1380,height:920}});
+ const context=await b.newContext({viewport:{width:1380,height:920}});
+ const p=await context.newPage();
  p.setDefaultTimeout(4000);
  const url='http://127.0.0.1:'+server.address().port+'/Game/';
  const errors=[];
@@ -217,7 +218,38 @@ async function test(){
  await p.click('[data-page-number="1"]');
  assert.equal(await row.locator('[data-field=platform] span').textContent(),'PC');
  await row.locator('[data-undo]').click();
+ // Same browser origin, separate tabs: verify previews without any file export.
+ const openTab=async path=>{
+   const tab=await p.context().newPage();
+   tab.setDefaultTimeout(5000);
+   tab.on('pageerror',e=>errors.push(e.message));
+   await tab.goto(url+path);
+   await tab.waitForSelector('h1');
+   return tab;
+ };
+ const [home,detail,stats,otherTab]=await Promise.all([
+   openTab('index.html?user=ebi'),openTab('game.html?user=ebi&id=gow'),
+   openTab('stats.html?user=ebi'),openTab('game.html?user=dobby&id=gow')
+ ]);
+ await home.setViewportSize({width:375,height:810});
+ const completed=Number(await stats.locator('.numbers strong').nth(2).textContent());
+ const otherInfo=await otherTab.textContent('.record');
+ await p.bringToFront();
  await choose(row,'status','Completed');
+ for(const tab of [p,home,detail,stats])await tab.waitForSelector('.draft-badge:visible');
+ assert.equal(await otherTab.locator('.draft-badge:visible').count(),0);
+ assert.equal(await otherTab.textContent('.record'),otherInfo);
+ assert.equal(await detail.textContent('.record .badge-status'),'Completed');
+ assert.equal(Number(await stats.locator('.numbers strong').nth(2).textContent()),completed+1);
+ assert.equal(await home.locator('.tile:has(a[href*="id=gow"]) .labels .badge-status').first().textContent(),'Completed');
+ assert.notEqual(await home.textContent('h1'),'God of War');
+ assert(await home.evaluate(()=>document.body.scrollWidth<=innerWidth));
+ await p.click('#reset-draft');await p.click('#confirm-reset');
+ for(const tab of [p,home,detail,stats])await tab.waitForSelector('.draft-badge',{state:'hidden'});
+ assert.equal(await detail.textContent('.record .badge-status'),'Playing');
+ assert.equal(Number(await stats.locator('.numbers strong').nth(2).textContent()),completed);
+ await choose(row,'status','Completed');
+
  await row.locator('[data-field=finishedAt]').click();
  await p.fill('#year-field','2024');
  await p.keyboard.press('Enter');
@@ -260,15 +292,12 @@ async function test(){
  const expected=profile('ebi');
  Object.assign(expected.library.find(r=>r.gameId==='gow'),{status:'Completed',rating:'Fair',finishedAt:'2025-03-21'});
  assert.deepEqual(await download(),expected);
- await p.route('**/db/users/ebi.json',r=>r.fulfill({json:expected}));
- const preview=await b.newPage();
- await preview.route('**/db/users/ebi.json',r=>r.fulfill({json:expected}));
- await preview.goto(url+'index.html?user=ebi');
- await preview.waitForSelector('.tile');
- const fair=preview.locator('.card-stars[aria-label^="Fair"]').first();
+ const fair=home.locator('.card-stars[aria-label^="Fair"]').first();
  assert.equal(await fair.locator('.bi-star-fill').count(),2);
  assert.equal(await fair.locator('.bi-star').count(),3);
- await preview.close();
+ await detail.reload();
+ await detail.waitForSelector('.draft-badge:visible');
+ assert.equal(await detail.locator('.record .bi-star-fill').count(),2);
  await row.locator('[data-undo]').click();
  assert.deepEqual(await download(),profile('ebi'));
  await p.click('#add-game');
@@ -278,15 +307,18 @@ async function test(){
  await choose(p.locator('[data-id=sample-title]'),'status','Playing');
  await p.reload();
  await p.waitForSelector('[data-id=sample-title]');
+ await home.waitForSelector('.tile a[href*="id=sample-title"]');
  const added=await download();
  await p.evaluate(()=>{
    const key='games:editor:'+location.pathname+':ebi';
    const saved=JSON.parse(localStorage.getItem(key));
-   saved.expires=Date.now()-1;
+   saved.expires=Date.now()+850;
    localStorage.setItem(key,JSON.stringify(saved));
  });
- await p.reload();await row.waitFor();
+ for(const tab of [p,home,detail,stats])await tab.waitForSelector('.draft-badge',{state:'hidden'});
  assert.equal(await p.locator('[data-id=sample-title]').count(),0);
+ assert.equal(await home.locator('.tile a[href*="id=sample-title"]').count(),0);
+ for(const tab of [home,detail,stats,otherTab])await tab.close();
  assert.equal(added.userId,'ebi');
  assert(!added.games);
  assert.equal(added.customGames[0].id,'sample-title');

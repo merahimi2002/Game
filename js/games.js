@@ -61,10 +61,13 @@ function header(){
     <section class="menu"><strong>Theme colors</strong><div class="swatches">${palettes.map(([a,b],i)=>`<button data-palette="${i}" aria-label="Palette ${i+1}" style="background:linear-gradient(120deg,${a},${b})"></button>`).join('')}</div>
     ${theme.colors.map((c,i)=>`<label>${i?'Secondary':'Primary'} <input type="color" value="${c}"></label>`).join('')}
     <button class="reset" data-palette="0">${icon('arrow-counterclockwise')} Reset colors</button></section></details>
-    <details><summary aria-label="Profiles: ${esc(user.name)}">${avatar(user)} <span>${esc(user.name)}</span> ${icon('chevron-down')}</summary>
+    <details><summary class="profile-summary" aria-label="Profiles: ${esc(user.name)}">
+      ${avatar(user)} <span class="profile-name">${esc(user.name)}</span>
+      <small class="draft-badge" title="Local preview · Not published" hidden>Draft</small> ${icon('chevron-down')}</summary>
     <section class="menu"><strong>Profiles</strong>${db.users.map(u=>`<button data-user="${u.id}">${avatar(u)} ${esc(u.name)} ${user===u?icon('check2'):''}</button>`).join('')}
     <a class="profile-admin" href="admin.html" ${page==='admin'?'aria-current="page"':''}>${icon('sliders')} Admin ${icon('chevron-right')}</a>
     </section></details></div></nav>`;
+  updateDraftBadge();
   $('#mode').onclick=()=>{theme.mode=theme.mode==='dark'?'light':'dark';applyTheme();header();$('#mode').focus()};
   document.querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>render(b.dataset.user));
   document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{
@@ -461,16 +464,83 @@ function stats(){
   watch();
 }
 const profileData=new Map();
+// All four pages use the existing editor key, scoped to this installation.
+const editorPath=new URL('admin.html',location.href).pathname;
+const draftKey=id=>'games:editor:'+editorPath+':'+id;
+const draftTTL=24*60*60*1000;
+let activeDraft=null, expiryTimer;
+function readDraft(id){
+  try{
+    const key=draftKey(id);
+    const raw=localStorage.getItem(key);
+    if(!raw)return null;
+    const saved=JSON.parse(raw);
+    if(!Number.isFinite(saved.expires)||saved.expires<=Date.now()){
+      localStorage.removeItem(key);
+      return null;
+    }
+    const file=saved.file;
+    if(file.userId!==id||!Array.isArray(file.library)||!Array.isArray(file.customGames??[]))throw Error();
+    const original=profileData.get(id);
+    const customGames=file.customGames??[];
+    const data={...original,customGames,games:[...customGames,...original.games.slice(original.customGames.length)],
+      library:file.library.map(row=>({...row,userId:id}))};
+    validate(data);
+    return {raw,data,expires:saved.expires,base:saved.base};
+  }catch{return {invalid:true}}
+}
+function updateDraftBadge(){
+  const badge=$('.draft-badge');
+  if(!badge)return;
+  badge.hidden=!activeDraft?.data;
+  badge.parentElement.setAttribute('aria-label','Profiles: '+user.name+(badge.hidden?'':', Draft'));
+}
+function setDraft(saved){
+  activeDraft=saved;
+  clearTimeout(expiryTimer);
+  if(saved?.data)expiryTimer=setTimeout(refreshPreview,Math.max(0,Math.min(draftTTL,saved.expires-Date.now())));
+  updateDraftBadge();
+}
+function applyProfile(saved){
+  setDraft(saved);
+  // Keep the original rows for the editor's per-row Undo and profile Reset.
+  db=page==='admin'?profileData.get(user.id):saved?.data??profileData.get(user.id);
+  games=validate(db);
+  library=new Map(db.library.map(r=>[r.gameId,r]));
+}
+function refreshPreview(){
+  if(!user)return;
+  const saved=readDraft(user.id);
+  if(saved?.raw===activeDraft?.raw && saved?.invalid===activeDraft?.invalid){
+    setDraft(saved);
+    return;
+  }
+  applyProfile(saved);
+  if(page==='index'){
+    banner();
+    $('input[type=search]').dispatchEvent(new Event('input',{bubbles:true}));
+  }else if(page==='game'){
+    document.title='Games';
+    details();
+  }else if(page==='stats'){
+    const yearly=$('.period button:last-child')?.getAttribute('aria-pressed')==='true';
+    stats();
+    if(yearly)$('.period button:last-child').click();
+  }else renderEditor();
+}
+window.addEventListener('storage',e=>{
+  if(user && (e.key===null||e.key===draftKey(user.id)))refreshPreview();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshPreview()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPreview()});
 function render(id){
   slideTimer?.cancel();
   user=db.users.find(u=>u.id===id)||db.users.find(u=>u.id==='gust')||db.users[0];
-  db=profileData.get(user.id);
-  games=validate(db);
+  applyProfile(readDraft(user.id));
   save('user',user.id);
   if(page==='game'||page==='admin'||params.has('user')){
     params.set('user',user.id);history.replaceState(null,'','?'+params+location.hash);
   }
-  library=new Map(db.library.filter(r=>r.userId===user.id).map(r=>[r.gameId,r]));
   try{theme=JSON.parse(read(user.id))}catch{theme=null}
   if(!Array.isArray(theme?.colors) || theme.colors.length!==2 || !theme.colors.every(c=>/^#[a-f0-9]{6}$/i.test(c)))theme={mode:'dark',colors:[...palettes[0]]};
   applyTheme();header();

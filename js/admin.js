@@ -2,8 +2,6 @@
 
 // The editor has no write endpoint. Only its private copy is editable.
 let draft;
-const draftTTL=24*60*60*1000;
-const draftKey=id=>'games:editor:'+location.pathname+':'+id;
 const memoryOnly=new Map();
 const sizes=[1,5,10,20,50];
 let pageSize=10;
@@ -11,20 +9,6 @@ function exportData(id,source=draft){
   const file={userId:id,library:source.library.map(({userId,...entry})=>entry)};
   if(source.customGames.length)file.customGames=source.customGames;
   return file;
-}
-// localStorage has no native expiry. Check timestamps before restoring and
-// recheck the stored timestamp before a timer removes an older draft.
-const expiryTimers=new Map();
-function scheduleExpiry(id){
-  clearTimeout(expiryTimers.get(id));
-  expiryTimers.delete(id);
-  try{
-    const saved=JSON.parse(localStorage.getItem(draftKey(id)));
-    if(!saved)return;
-    const remaining=saved.expires-Date.now();
-    if(!(remaining>0)){localStorage.removeItem(draftKey(id));return}
-    expiryTimers.set(id,setTimeout(()=>scheduleExpiry(id),Math.min(remaining,draftTTL)));
-  }catch{}
 }
 function clearDraft(id){
   memoryOnly.delete(id);
@@ -38,36 +22,26 @@ function storeDraft(){
   try{
     if(JSON.stringify(file)===base)clearDraft(id);
     else localStorage.setItem(draftKey(id),JSON.stringify(saved));
-    scheduleExpiry(id);
+    setDraft(readDraft(id));
     memoryOnly.delete(id);
     return '';
   }catch{
-    memoryOnly.set(id,saved);
+    memoryOnly.set(id,{expires:saved.expires,data:structuredClone(draft)});
     return 'Browser storage unavailable. Export before leaving.';
   }
 }
 function restoreDraft(){
-  draft=structuredClone(db);
-  const id=user.id;
-  try{
-    const saved=memoryOnly.get(id)||JSON.parse(localStorage.getItem(draftKey(id)));
-    if(!saved)return '';
-    if(!Number.isFinite(saved.expires)||saved.expires<=Date.now()){
-      clearDraft(id);
-      return '';
-    }
-    const {file}=saved;
-    if(file.userId!==id||!Array.isArray(file.library)||!Array.isArray(file.customGames??[]))throw Error();
-    const shared=db.games.slice(db.customGames.length);
-    const customGames=file.customGames??[];
-    const candidate={...draft,customGames,games:[...customGames,...shared],
-      library:file.library.map(row=>({...row,userId:id}))};
-    validate(candidate);
-    draft=candidate;
-    if(memoryOnly.has(id))return 'Browser storage unavailable. Export before leaving.';
-    if(saved.base!==JSON.stringify(exportData(id,db)))return 'The source JSON changed. Review this draft or reset to the current file.';
-    return '';
-  }catch{return 'Could not restore a local draft. Showing the original JSON.'}
+  const fallback=memoryOnly.get(user.id);
+  if(fallback?.expires>Date.now()){
+    draft=structuredClone(fallback.data);
+    return 'Browser storage unavailable. Export before leaving.';
+  }
+  memoryOnly.delete(user.id);
+  draft=structuredClone(activeDraft?.data??db);
+  if(activeDraft?.invalid)return 'Could not restore a local draft. Showing the original JSON.';
+  if(activeDraft?.data && activeDraft.base!==JSON.stringify(exportData(user.id,db)))
+    return 'The source JSON changed. Review this draft or reset to the current file.';
+  return '';
 }
 window.addEventListener('beforeunload',event=>{
   if(memoryOnly.size){event.preventDefault();event.returnValue=true}
@@ -90,7 +64,6 @@ function rowPicker(id,name,values,current,disabled=false){
 }
 
 function renderEditor(){
-  db.users.forEach(u=>scheduleExpiry(u.id));
   const storageMessage=restoreDraft();
   document.title='Library editor · Games';
   const records=new Map(draft.library.filter(row=>row.userId===user.id).map(row=>[row.gameId,row]));
@@ -131,6 +104,7 @@ function renderEditor(){
     resetDialog.close();
     let warning='';
     try{clearDraft(user.id)}catch{warning='Could not clear browser storage.'}
+    setDraft(readDraft(user.id));
     renderEditor();
     if(warning)$('#notice').textContent=warning;
     $('#reset-draft').focus({preventScroll:true});
