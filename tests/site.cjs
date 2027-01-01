@@ -29,6 +29,12 @@ async function test(){
  const initial=await accents();
  await p.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
  const bottom=await p.evaluate(()=>scrollY);
+ const libraryLink='footer a[href="index.html#collection"]';
+ await p.click(libraryLink);
+ await p.waitForFunction(start=>scrollY>700 && scrollY<start,bottom);
+ await p.waitForFunction(()=>Math.abs(document.querySelector('#collection').getBoundingClientRect().top-92)<3);
+ assert.equal(await p.evaluate(()=>location.hash),'#collection');
+ await p.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
  await p.click('.to-top');
  await p.waitForFunction(start=>scrollY>0 && scrollY<start,bottom);
  await p.waitForFunction(()=>scrollY===0);
@@ -40,9 +46,14 @@ async function test(){
  await p.click('.reset');
  assert.equal(await p.inputValue('input[type=color]'),'#adf474');
  await p.keyboard.press('Escape');
+ for(const name of ['Status','Rating','Platform']){
+   const icons=await p.locator('#'+name+'-list [role=option] i:first-child').evaluateAll(nodes=>nodes.map(n=>n.className));
+   assert.equal(new Set(icons).size,icons.length);
+ }
  await p.click('#Status');
  await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');
  assert.equal(await p.$eval('#Status',el=>el.value),'Playing');
+ assert.equal(await p.locator('#Status .bi-play-circle').count(),1);
  await p.click('#Platform');
  await p.click('#Platform-list [value="PS4"]');
  await p.fill('[type=search]','no such title 987');
@@ -68,6 +79,11 @@ async function test(){
  await p.locator('.series a').first().click();await p.waitForSelector('.about');
  await p.click('#mode');await p.click('a[href="stats.html"]');await p.waitForSelector('.numbers');
  assert.equal(await p.getAttribute('html','data-theme'),'light');
+ await p.click(libraryLink);
+ await p.waitForSelector('#collection');
+ await p.waitForFunction(()=>scrollY>0 && scrollY<290);
+ await p.waitForFunction(()=>Math.abs(document.querySelector('#collection').getBoundingClientRect().top-92)<3);
+ await p.goto(url+'stats.html');
  data.library=['Playing','Playing','Completed','Not Started','Dropped'].map((status,i)=>({userId:'ebi',gameId:data.games[i].id,status,platform:'PS4',rating:i===2?'Good':null,finishedAt:i===2?'2023-01-01':null}));
  data.library.push({userId:'dobby',gameId:'crash',status:'Playing',platform:'PS4'});
  await p.route('**/db/games.json',r=>r.fulfill({json:data}));

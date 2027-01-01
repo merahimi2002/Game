@@ -186,15 +186,26 @@ function banner(){
   document.onvisibilitychange=schedule;
   schedule();
 }
+const filterIcons={
+  Status:['collection','play-circle','check2-circle','hourglass-split','stop-circle'],
+  Rating:['stars','trophy','hand-thumbs-up','dash-circle','hand-thumbs-down']
+};
+function optionIcon(name,value,index){
+  if(name==='Platform'){
+    const platforms=new Map([['','grid'],['PS4','playstation'],['PS5','joystick'],['PC','pc-display']]);
+    return platforms.get(value)||'controller';
+  }
+  return filterIcons[name][index];
+}
 function select(name,values){
   const symbol={Status:'activity',Platform:'controller',Rating:'star'}[name];
   return `<div class="picker">
-    <button type="button" id="${name}" aria-label="${name}" aria-expanded="false" aria-haspopup="listbox" aria-controls="${name}-list">
+    <button type="button" data-icon="${symbol}" id="${name}" aria-label="${name}" aria-expanded="false" aria-haspopup="listbox" aria-controls="${name}-list">
       ${icon(symbol)}<span>${name}</span>${icon('chevron-down')}
     </button>
     <div role="listbox" id="${name}-list" aria-label="${name}" hidden>
       ${['',...values].map((v,i)=>`<button role="option" tabindex="-1" aria-selected="${i===0}" value="${esc(v)}">
-        ${icon(i?symbol:'grid')}${esc(v||'All '+({Status:'statuses',Platform:'platforms',Rating:'ratings'})[name])}${icon('check2')}
+        ${icon(optionIcon(name,v,i))}${esc(v||'All '+({Status:'statuses',Platform:'platforms',Rating:'ratings'})[name])}${icon('check2')}
       </button>`).join('')}
     </div></div>`;
 }
@@ -212,6 +223,7 @@ function bindPicker(picker,filter){
   const options=[...list.children];
   function choose(option){
     trigger.value=option.value;
+    trigger.firstElementChild.className=option.value?option.firstElementChild.className:'bi bi-'+trigger.dataset.icon;
     trigger.querySelector('span').textContent=option.value||trigger.id;
     trigger.setAttribute('aria-label',trigger.id+(option.value?': '+option.value:''));
     options.forEach(el=>el.setAttribute('aria-selected',String(el===option)));
@@ -262,6 +274,7 @@ function home(){
         document.querySelectorAll('.picker').forEach(el=>{
           const trigger=el.firstElementChild;
           trigger.value='';
+          trigger.firstElementChild.className='bi bi-'+trigger.dataset.icon;
           trigger.setAttribute('aria-label',trigger.id);
           trigger.querySelector('span').textContent=trigger.id;
           el.querySelectorAll('[role=option]').forEach(opt=>opt.setAttribute('aria-selected',String(!opt.value)));
@@ -291,7 +304,7 @@ function details(){
   if(!g){main.innerHTML='<h1>Game not found</h1><a href="index.html">Back to Home</a>';return}
   document.title=g.title+' · Games';
   const r=library.get(g.id);
-  main.innerHTML=`<a class="back" href="index.html">${icon('arrow-left')} All games</a>
+  main.innerHTML=`<a class="back" href="index.html#collection">${icon('arrow-left')} All games</a>
     <article class="hero detail">${image(g.background,'scene',false)}
     <div class="copy"><div class="eyebrow">${esc(g.developer)} · ${esc(g.year)}</div>
     <h1>${esc(g.title)}</h1><p>${esc(g.genres.join(' · '))}</p></div></article>
@@ -338,12 +351,36 @@ function render(id){
   applyTheme();header();
   document.title=page==='stats'?'Stats · Games':'Games';
   ({index:home,game:details,stats})[page]();
-  if(!reduced.matches)main.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
+  if(!reduced.matches && initialHash!=='#collection')main.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
 }
-$('.to-top').addEventListener('click',event=>{
+// Resolve in-page links after the JSON-backed sections exist.
+const initialHash=location.hash;
+if(initialHash==='#collection' && page==='index'){
+  history.replaceState(history.state,'',location.pathname+location.search);
+}
+function scrollToSection(hash){
+  const top=!hash || hash==='#top';
+  const target=top?$('header .brand'):document.getElementById(hash.slice(1));
+  if(!target)return false;
+  const behavior=reduced.matches?'instant':'smooth';
+  if(top)window.scrollTo({top:0,behavior});
+  else target.scrollIntoView({block:'start',behavior});
+  if(!target.matches('a,button,input,[tabindex]'))target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  return true;
+}
+document.addEventListener('click',event=>{
+  const anchor=event.target.closest('a[href]');
+  if(!anchor || !anchor.getAttribute('href') || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey ||
+     event.shiftKey || event.altKey || anchor.target || anchor.hasAttribute('download'))return;
+  const dest=new URL(anchor.href);
+  const normalize=path=>path.replace(/index\.html$/,'');
+  if(dest.origin!==location.origin || normalize(dest.pathname)!==normalize(location.pathname))return;
+  if(dest.search!==location.search && !['index','stats'].includes(page))return;
+  if(!scrollToSection(dest.hash))return;
   event.preventDefault();
-  window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
-  $('.brand')?.focus({preventScroll:true});
+  const hash=dest.hash==='#top'?'':dest.hash;
+  if(location.hash!==hash)history.replaceState(history.state,'',location.pathname+location.search+hash);
 });
 window.addEventListener('scroll',()=>{
   if(!reduced.matches)main.style.setProperty('--shift',Math.min(42,scrollY*.12)+'px');
@@ -354,6 +391,10 @@ fetch('db/games.json',{cache:'no-cache'}).then(res=>{
   return res.json();
 }).then(data=>{
   validate(data);db=data;render(params.get('user')||read('user'));
+  if(initialHash==='#collection' && page==='index'){
+    history.replaceState(history.state,'',location.pathname+location.search+initialHash);
+    requestAnimationFrame(()=>scrollToSection(initialHash));
+  }
 }).catch(err=>{
   main.innerHTML=`<h1>Library unavailable</h1><p>${location.protocol==='file:'?'Launch Games.cmd to start the local server.':esc(err.message)}</p><a href="">Retry</a>`;
 });
