@@ -262,22 +262,35 @@ const filterIcons={
   Status:['collection','play-circle','check2-circle','hourglass-split','stop-circle','download','person-dash'],
   Rating:['stars','trophy','hand-thumbs-up','dash-circle','emoji-frown','hand-thumbs-down']
 };
+const genreIcons=new Map([
+  ['', 'grid'],['Action','lightning-charge'],['Adventure','compass'],['RPG','book'],
+  ['Western','sunrise'],['Horror','moon-stars'],['Racing','speedometer2'],
+  ['Arcade','joystick'],['Stealth','eye-slash'],['Shooter','crosshair'],
+  ['Open World','globe'],['Fighting','trophy'],['Survival','heart-pulse'],
+  ['Platformer','layers'],['Hack and Slash','hammer'],['Co-op','people'],
+  ['Action RPG','shield-shaded'],['Dark Fantasy','moon'],['Mecha','robot'],
+  ['Strategy','diagram-3'],['Simulation','sliders'],['Puzzle','puzzle']
+]);
 function optionIcon(name,value,index){
+  if(name==='Genre')return genreIcons.get(value)||'tag';
   if(name==='Platform'){
     const platforms=new Map([['','grid'],['PS4','playstation'],['PS5','console-ps5'],['PC','pc-display']]);
     return platforms.get(value)||'controller';
   }
   return filterIcons[name][index];
 }
-function select(name,values){
-  const symbol={Status:'activity',Platform:'controller',Rating:'star'}[name];
+function select(name,values,initial=''){
+  const symbol={Status:'activity',Platform:'controller',Rating:'star',Genre:'tags'}[name];
+  const choices=initial?values:['',...values];
+  const all={Status:'All statuses',Platform:'All platforms',Rating:'All ratings',Genre:'All genres'};
+  const optionSymbol=v=>optionIcon(name,v,values.indexOf(v)+1);
   return `<div class="picker">
-    <button type="button" data-icon="${symbol}" id="${name}" aria-label="${name}" aria-expanded="false" aria-haspopup="listbox" aria-controls="${name}-list">
-      ${icon(symbol)}<span>${name}</span>${icon('chevron-down')}
+    <button type="button" data-icon="${symbol}" id="${name}" value="${esc(initial)}" aria-label="${name}${initial?': '+esc(initial):''}" aria-expanded="false" aria-haspopup="listbox" aria-controls="${name}-list">
+      ${icon(initial?optionSymbol(initial):symbol)}<span>${esc(initial||name)}</span>${icon('chevron-down')}
     </button>
     <div role="listbox" id="${name}-list" aria-label="${name}" hidden>
-      ${['',...values].map((v,i)=>`<button role="option" tabindex="-1" aria-selected="${i===0}" value="${esc(v)}">
-        ${icon(optionIcon(name,v,i))}${esc(v||'All '+({Status:'statuses',Platform:'platforms',Rating:'ratings'})[name])}${icon('check2')}
+      ${choices.map(v=>`<button type="button" role="option" tabindex="-1" aria-selected="${v===initial}" value="${esc(v)}">
+        ${icon(optionSymbol(v))}${esc(v||all[name])}${icon('check2')}
       </button>`).join('')}
     </div></div>`;
 }

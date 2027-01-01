@@ -2,12 +2,12 @@
 .taste svg{display:block;width:100%;max-height:360px;margin:12px auto}
 .taste text{text-anchor:middle;fill:var(--text);font:600 12px 'Segoe UI',sans-serif}
 .taste tspan,.taste small{fill:var(--muted);color:var(--muted)}
-.discover-tools,.spot-copy>div,.pick-head,.pick-action,.discover-tools button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.discover-tools,.spot-copy>div,.pick-head,.pick-action,.discover-tools>button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .discover-tools .search{flex:1;min-width:180px}
 .discover-tools input{width:100%;min-width:0}
-.discover-tools select,.discover-tools button,.add-pick select{height:44px;border:1px solid var(--line);border-radius:13px;padding:0 14px;background:var(--surface);font-size:14px}
-.discover-tools button[hidden]{display:none}
-.discover-tools button:hover,.discover-tools select:hover,.add-pick select:hover{border-color:var(--second)}
+.discover-tools>button{height:44px;border:1px solid var(--line);border-radius:13px;padding:0 14px;background:var(--surface);font-size:14px}
+.discover-tools>button[hidden]{display:none}
+.discover-tools>button:hover{border-color:var(--second)}
 .discover-tools i,#rec-notice a{color:color-mix(in srgb,var(--second),var(--text))}
 #rec-notice,.pick-copy small,.pick-copy p,.add-pick p,.rec-empty{font-size:14px;color:var(--muted)}
 #rec-notice{margin:14px 0 20px}
@@ -43,7 +43,7 @@
 .pick-head{justify-content:space-between;margin-bottom:20px}
 .pick-head h2{font-size:24px;margin:0}
 .pick-head button{background:#ff57651c;color:var(--text);padding:8px 12px;border-radius:12px}
-.add-pick select,.add-pick .cta{display:block;width:100%;margin:6px 0 16px}
+.add-pick .cta{display:block;width:100%;margin:6px 0 16px}
 .add-pick form>label{width:100%}
 .add-pick fieldset{margin-bottom:16px}
 .add-pick legend{font-size:15px;float:none}
@@ -63,11 +63,28 @@
  .pick-cover b{left:6px;font-size:11px;padding:5px 7px}
  .pick-cover button{right:6px;top:8px}
  .discover-tools{gap:6px}.discover-tools .search{flex-basis:100%}
- .discover-tools select,.discover-tools button{flex:1;padding:0 8px;font-size:12px;gap:5px;min-width:0;justify-content:center}
+ .discover-tools>button{flex:1;padding:0 8px;font-size:12px;gap:5px;min-width:0;justify-content:center}
  .spotlight{padding:18px;display:block}
  .spot-poster{position:absolute;top:28px;right:20px;width:21%}.spot-copy h2,.spot-copy>p:first-of-type,.spot-copy .eyebrow{max-width:73%}
  .spot-copy h2{font-size:28px}
  .spot-copy .eyebrow{font-size:10px}
  .spot-copy p,.spot-copy button{font-size:13px}
  .spot-copy [data-hide]{padding:6px}
+}
+
+.discover-tools{position:relative;z-index:4}
+.discover-tools .picker>button{min-width:130px}
+.discover-tools .picker:has([aria-selected=true]:not([value=""]))>button{background:var(--glow);border-color:var(--second)}
+.discover-tools .picker [role=listbox],.add-pick .picker [role=listbox]{z-index:5;max-height:min(310px,42vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.discover-tools .picker [role=option] i:first-child,.add-pick .picker [role=option] i:first-child{color:color-mix(in srgb,var(--second) 62%,var(--text))}
+.add-pick .picker{margin:6px 0 16px}
+.add-pick .picker>button,.add-pick .picker [role=listbox]{width:100%}
+.add-pick .picker [role=listbox]{position:relative;top:auto;margin-top:6px;max-height:min(240px,32vh)}
+@media(max-width:680px){
+ .discover-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .discover-tools .search,.discover-tools #shuffle:has(+[hidden]){grid-column:1/-1}
+ .discover-tools .picker>button{min-width:0}
+ .discover-tools .picker>button i:first-child,.add-pick .picker>button i:first-child{display:inline}
+ .discover-tools .picker:has(#Genre)>[role=listbox]{left:0;right:auto}
+ .discover-tools .picker:has(#Platform)>[role=listbox]{left:auto;right:0;transform:none}
 }

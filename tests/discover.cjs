@@ -30,6 +30,14 @@ async function test(){
  await visit('discover');
  await p.waitForSelector('#pool .pick');
  assert.equal(await p.textContent('#pool h2 small'),'100');
+ await p.click('#Genre');
+ await p.click('#Genre-list [value="Co-op"]');
+ assert.equal(Number(await p.textContent('#pool h2 small')),catalog.filter(g=>g.genres.includes('Co-op')).length);
+ await p.click('#Platform');
+ await p.click('#Platform-list [value=PS5]');
+ assert.equal(Number(await p.textContent('#pool h2 small')),catalog.filter(g=>g.genres.includes('Co-op')&&g.platforms.includes('PS5')).length);
+ await p.click('#Genre');await p.click('#Genre-list [value=""]');
+ await p.click('#Platform');await p.click('#Platform-list [value=""]');
  const picked=await p.getAttribute('.spotlight [data-add]','data-add');
  assert(await p.locator('.spotlight .eyebrow').textContent().then(v=>v.includes('match')));
  assert.equal(await p.locator('#queue .pick').count(),5);
@@ -43,7 +51,12 @@ async function test(){
  await p.click('.add-pick [type=submit]');
  assert(await p.textContent('.add-pick [role=alert]'));
  await p.click('.add-pick [value=PC]+span');
- await p.selectOption('.add-pick select','Download');
+ assert.equal(await p.$eval('#Status',el=>el.value),'Not Started');
+ await p.click('#Status');
+ await p.keyboard.press('Escape');
+ assert(await p.isVisible('.add-pick'));
+ await p.click('#Status');await p.keyboard.press('End');await p.keyboard.press('Enter');
+ assert.equal(await p.$eval('#Status',el=>el.value),'Download');
  await p.click('.add-pick [type=submit]');
  await p.waitForSelector('.draft-badge:visible');
  await p.reload();await p.waitForSelector('#pool h2');
@@ -84,6 +97,11 @@ async function test(){
  for(const width of [320,375,768,1380]){
    await p.setViewportSize({width,height:880});
    await visit('discover','dobby');
+   for(const name of ['Genre','Platform']){
+     await p.click('#'+name);
+     assert(await p.locator('#'+name+'-list').evaluate(el=>el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth));
+     await p.keyboard.press('Escape');
+   }
    await p.waitForTimeout(550);
    if(process.env.PREVIEW)await p.screenshot({path:'discover-'+width+'.jpg'});
  }

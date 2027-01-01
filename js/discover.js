@@ -115,13 +115,11 @@ function discover(){
   const ranked=items=>items.map(g=>recommend(g,history)).sort((a,b)=>b.score-a.score);
   const queue=ranked(next),pool=ranked(fresh);
   const genres=[...new Set([...next,...fresh].flatMap(g=>g.genres))].sort();
-  const options=items=>items.map(v=>`<option>${esc(v)}</option>`).join('');
   main.innerHTML=`<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${icon('house-door')} Home</a>${icon('chevron-right')}<span aria-current="page">Discover</span></nav>
     <div class="stats-title"><h1>Discover</h1><span>${avatar(user)} ${esc(user.name)}</span></div>
     <div class="discover-tools">
       <label class="search">${icon('search')}<input type="search" placeholder="Find a game…" aria-label="Find a game"></label>
-      <select id="rec-genre" aria-label="Genre"><option value="">All genres</option>${options(genres)}</select>
-      <select id="rec-platform" aria-label="Platform"><option value="">All platforms</option>${options(db.platforms)}</select>
+      ${select('Genre',genres)}${select('Platform',db.platforms)}
       <button id="shuffle">${icon('shuffle')} Refresh</button>
       <button id="restore-picks">${icon('arrow-counterclockwise')} Restore hidden</button>
     </div>
@@ -148,7 +146,7 @@ function discover(){
   }
   function draw(){
     const term=normalizedTitle(search.value);
-    const platform=$('#rec-platform').value,genre=$('#rec-genre').value;
+    const platform=$('#Platform').value,genre=$('#Genre').value;
     const visible=items=>items.filter(({game:g})=>!hidden.has(g.id)&&
       (!platform||g.platforms.includes(platform))&&(!genre||g.genres.includes(genre))&&
       (!term||normalizedTitle(g.title).includes(term)))
@@ -182,7 +180,7 @@ function discover(){
   }
   function reset(){limits.queue=5;limits.pool=10;draw()}
   search.oninput=reset;
-  $('#rec-genre').onchange=$('#rec-platform').onchange=reset;
+  main.querySelectorAll('.discover-tools .picker').forEach(el=>bindPicker(el,reset));
   $('#shuffle').onclick=()=>{
     shifts=new Map([...queue,...pool].map(p=>[p.game.id,Math.random()*12]));
     reset();
@@ -193,15 +191,16 @@ function discover(){
       <button type="button" aria-label="Close">${icon('x-lg')}</button></div>
       <h3>${esc(game.title)}</h3>
       <p>${esc(game.developer)} · ${game.year} · ${game.tags.join(' · ')}</p><p>${esc(game.description)}</p>
-      <label>Status<select name="status">${options(['Not Started',...statuses.filter(s=>s!=='Not Started')])}</select></label>
+      <label for="Status">Status</label>${select('Status',statuses,'Not Started')}
       <fieldset><legend>Platforms</legend>${game.platforms.map((v,i)=>`<label><input type="checkbox" name="platform" value="${v}" ${i===0?'checked':''}><span>${v}</span></label>`).join('')}</fieldset>
       <p>Only ${esc(user.name)}’s draft changes. Export from Admin within 24 hours to keep it.</p>
       <div role="alert"></div><button class="cta" type="submit">${icon('plus-lg')} Add to draft</button></form>`;
     modal.querySelector('[aria-label=Close]').onclick=()=>modal.close();
+    bindPicker(modal.querySelector('.picker'),()=>{modal.querySelector('[role=alert]').textContent=''});
     modal.querySelector('form').onsubmit=e=>{
       e.preventDefault();
       const form=new FormData(e.target);
-      try{addRecommendation(game,form.get('status'),form.getAll('platform'))}
+      try{addRecommendation(game,modal.querySelector('#Status').value,form.getAll('platform'))}
       catch(err){modal.querySelector('[role=alert]').textContent=err.message;return}
       modal.close();
       discover();
